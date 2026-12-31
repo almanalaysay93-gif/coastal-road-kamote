@@ -1,7 +1,7 @@
 import { fractureView, hospitalBill } from './fracture.js'
 let drawBreak
 fractureView().then(view => { drawBreak = view }).catch(error => console.warn('Fracture view unavailable', error))
-// THE GAME: Coastal Road Kamote — input, camera, menu, stunts, PRRD boss chase, automatic quality.
+// THE GAME: Coastal Road Kamote — input, camera, menu, stunts, Tatay D boss chase, automatic quality.
 import * as THREE from 'three'
 import * as K from './route.js'
 import { Ride } from './ride.js'
@@ -39,7 +39,7 @@ setNight(night)
 
 let mode = 'menu', shake = 0, snap = true, bannerT = 0, helmetCam = false, countDown = 0
 let crash = null, spin = 1
-const total = { crashes: 0, hospital: 0, bill: 0, fines: 0 }, eyeAt = new THREE.Vector3(), CAUSE = { taxi: 'a taxi', jeepney: 'a jeepney', van: 'a delivery van', car: 'a car', runner: 'a jogger', cyclist: 'a cyclist', lto: 'an LTO checkpoint', cctmo: 'a CTTMO checkpoint', cttmo: 'a CTTMO big bike' }
+const total = { crashes: 0, hospital: 0, bill: 0, fines: 0 }, eyeAt = new THREE.Vector3(), CAUSE = { taxi: 'a taxi', jeepney: 'a jeepney', van: 'a delivery van', car: 'a car', runner: 'a jogger', cyclist: 'a cyclist', lto: 'an LTO checkpoint', checkpoint: 'a Coastal Patrol checkpoint', patrol: 'a Coastal Patrol big bike' }
 const showBanner = (txt, col = '#ffb35c') => {
   const b = $('#banner'); b.textContent = txt; b.style.color = col; b.style.opacity = '1'; bannerT = 2.4
 }
@@ -103,8 +103,8 @@ function memeStep(dt) {
 function taunt() {
   if (mode !== 'play' || ride.down || countDown > 0 || tauntT > 0) return
   tauntT = 1.4; meme(['gigil', 'paano', 'biro', 'problema', 'hoy'], { vol: 0.95, first: true })
-  const who = roadTraffic.provoke(ride), pts = { cttmo: 150, boss: 300, car: 50 }[who] ?? 0
-  if (pts) { ride.unbanked += pts; ride.chainT = 4; showBanner(`${{ cttmo: 'ASAR NA ANG CTTMO!', boss: 'INASAR MO SI TATAY!', car: 'ASAR!' }[who]} +${pts}`, '#ff9142') } else showBanner('WALANG NAKARINIG...', '#cfc9bd')
+  const who = roadTraffic.provoke(ride), pts = { patrol: 150, boss: 300, car: 50 }[who] ?? 0
+  if (pts) { ride.unbanked += pts; ride.chainT = 4; showBanner(`${{ patrol: 'ASAR NA ANG COASTAL PATROL!', boss: 'INASAR MO SI TATAY!', car: 'ASAR!' }[who]} +${pts}`, '#ff9142') } else showBanner('WALANG NAKARINIG...', '#cfc9bd')
 }
 
 function input() {
@@ -171,7 +171,7 @@ function showDamage() {
   if (mode !== 'play' || !ride.down) return
   document.body.classList.remove('fracture')
   crash.replay = null
-  if (crash.why === 'cttmo' && !crash.impounded && !BOT) {
+  if (crash.why === 'patrol' && !crash.impounded && !BOT) {
     crash.impounded = true
     doll.dots.visible = false
     playScene('impound', () => showDamage())
@@ -204,7 +204,7 @@ function getUp() {
 function standUp() { doll.stop(); ride.recover(); roadTraffic.clear(ride); crash = null; snap = true; if (helmetCam) man.setHelmetCam(true) }
 $('#up').addEventListener('click', () => { if (crash?.shown > 0.5) getUp() })
 
-function pause() { say('Paused. PRRD is waiting on the highway.', 'Ride on'); setMode('pause') }
+function pause() { say('Paused. Tatay D is waiting on the highway.', 'Ride on'); setMode('pause') }
 $('#go').addEventListener('click', play)
 
 const eye = new THREE.Vector3(), aim = new THREE.Vector3(), ahead = new THREE.Vector3()
@@ -259,10 +259,10 @@ function handleTrafficEvent(ev, data) {
     showBanner(`${tag} +${data.pts} (x${data.mult})`, data.hapit ? '#ffd166' : '#4ade80')
     meme(data.mult >= 4 ? ['ulit', 'cheer'] : data.hapit ? ['gasp', 'galing', 'ding', 'ulit'] : ['ding', 'gasp'], { chance: data.hapit ? 0.85 : 0.3 })
   }
-  else if (ev === 'cttmo') {
+  else if (ev === 'patrol') {
     ride.pursuit(data)
-    if (data === 'start' && !BOT) { playScene('cttmo', () => showBanner('CTTMO IS CHASING YOU!', '#ffd21c')); return }
-    const [txt, col] = { start: ['CTTMO BIG BIKE ON YOUR TAIL!', '#ffd21c'], more: ['ANOTHER CTTMO BIKE JOINED!', '#ffd21c'], flank: ['"ITABI MO!" STOP ON THE RED PATH, OR RUN', '#ffd21c'], huli: ['HULI KA! CTTMO GOT YOU', '#ff4d4d'], escape: ['NAKALUSOT! CTTMO DROPPED BACK', '#4ade80'], wreck: ['TAKEDOWN! +300', '#4ade80'], blockR: ['ROADBLOCK AHEAD: STAY LEFT', '#ff9142'], blockL: ['ROADBLOCK AHEAD: STAY RIGHT', '#ff9142'], blockpass: ['LUSOT SA ROADBLOCK! +200', '#4ade80'], ticket: ['TICKET: ₱500. SIGE, LARGA!', '#ffd21c'] }[data]
+    if (data === 'start' && !BOT) { playScene('patrol', () => showBanner('COASTAL PATROL IS CHASING YOU!', '#ffd21c')); return }
+    const [txt, col] = { start: ['COASTAL PATROL BIG BIKE ON YOUR TAIL!', '#ffd21c'], more: ['ANOTHER COASTAL PATROL BIKE JOINED!', '#ffd21c'], flank: ['"ITABI MO!" STOP ON THE RED PATH, OR RUN', '#ffd21c'], huli: ['HULI KA! COASTAL PATROL GOT YOU', '#ff4d4d'], escape: ['NAKALUSOT! COASTAL PATROL DROPPED BACK', '#4ade80'], wreck: ['TAKEDOWN! +300', '#4ade80'], blockR: ['ROADBLOCK AHEAD: STAY LEFT', '#ff9142'], blockL: ['ROADBLOCK AHEAD: STAY RIGHT', '#ff9142'], blockpass: ['LUSOT SA ROADBLOCK! +200', '#4ade80'], ticket: ['TICKET: ₱500. SIGE, LARGA!', '#ffd21c'] }[data]
     showBanner(txt, col); if (data === 'start') sfx.bossAlert()
     if (data === 'flank' && !BOT) { copLine = 1 + copLine % 4; sfx.talk('cop' + copLine, 1.0, 0, true) }                       // the loudhailer goes first
     if (data === 'ticket') { total.fines += 500; sfx.talk('cop_ticket', 1.0, 0, true) }
@@ -271,12 +271,12 @@ function handleTrafficEvent(ev, data) {
   else if (ev === 'crash') { sfx.crash(); meme(['aray'], { delay: 0.75, first: true, vol: 0.9 }) }
   else if (ev === 'boss') {
     ride.wanted = 5
-    const go = () => { showBanner('PRRD IS BEHIND YOU. BANK YOUR POINTS!', '#ff3b3b'); $('#boss').style.display = 'block' }
+    const go = () => { showBanner('TATAY D IS BEHIND YOU. BANK YOUR POINTS!', '#ff3b3b'); $('#boss').style.display = 'block' }
     if (BOT) { sfx.bossAlert(); go(); return }
     playScene('boss', go)
   } else if (ev === 'caught') {
     sfx.crash()
-    say(`NAHULI KA NI TATAY! PRRD caught you at ${data.toFixed(1)}s. Banked Score: ${Math.round(ride.score)} (${ride.nearMisses} passes, ${ride.falls} crashes, ${peso(total.bill)} repairs, ${peso(total.hospital)} hospital, ${peso(total.fines)} tickets).`, 'Ride again')
+    say(`NAHULI KA NI TATAY! Tatay D caught you at ${data.toFixed(1)}s. Banked Score: ${Math.round(ride.score)} (${ride.nearMisses} passes, ${ride.falls} crashes, ${peso(total.bill)} repairs, ${peso(total.hospital)} hospital, ${peso(total.fines)} tickets).`, 'Ride again')
     if (BOT) setMode('end')
     else playScene('impound', () => setMode('end'))
   }
@@ -357,12 +357,12 @@ function step(dt, draw = true) {
   const st = r.superman > 0.5 ? 'SUPERMAN +16%' : r.stand > 0.5 ? 'STANDING STUNT' : r.wheelie > 0.5 ? 'WHEELIE' : ''
   $('#stunt').textContent = st
   $('#cops').style.display = cop ? 'block' : 'none'
-  if (cop) $('#cops').textContent = `CTTMO x${pursuing.length}  ${cop.t < r.t ? '◀' : '▶'} ${Math.abs(cop.gap) < 3 ? 'ALONGSIDE' : Math.round(-cop.gap) + ' m behind'}`
+  if (cop) $('#cops').textContent = `COASTAL PATROL x${pursuing.length}  ${cop.t < r.t ? '◀' : '▶'} ${Math.abs(cop.gap) < 3 ? 'ALONGSIDE' : Math.round(-cop.gap) + ' m behind'}`
   $('#cops').dataset.hits = roadTraffic.hits
   if (roadTraffic.boss.active) {
     const lat = roadTraffic.boss.t - r.t
     const arrow = lat < -0.6 ? '↙' : lat > 0.6 ? '↘' : '▼'
-    $('#boss').textContent = `${arrow} PRRD BIG BIKE: ${Math.round(roadTraffic.boss.distBehind)} m BEHIND ${arrow}`
+    $('#boss').textContent = `${arrow} TATAY D BIG BIKE: ${Math.round(roadTraffic.boss.distBehind)} m BEHIND ${arrow}`
   }
   setWanted(ride.wanted)
   if (draw && mode === 'play' && crash?.replay) drawBreak(renderer, crash.replay.part, crash.replay.time)

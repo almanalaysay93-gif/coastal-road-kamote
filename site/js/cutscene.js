@@ -1,4 +1,4 @@
-// CUT SCENES: the opening, the CTTMO patrol and the boss intro, played live with the models of the game while the ride stands still. Nothing of the ride is touched, so it goes on exactly where it stopped.
+// CUT SCENES: the opening, the Coastal Patrol patrol and the boss intro, played live with the models of the game while the ride stands still. Nothing of the ride is touched, so it goes on exactly where it stopped.
 // Camera after the Pinoy 3D factory: every shot moves, speed peaks at 40 % of a move, pushes land on the word, a hard cut only on a change of subject.
 import { impoundSet, impoundAudio } from './impound.js'
 import * as THREE from 'three'
@@ -31,7 +31,7 @@ const SCENES = {
     },
   },
   boss: {
-    length: 9.4, jolt: 4.95, dark: 0.80, card: ['PRRD', 'Ang Tatay ng Kalsada', 5.0, 6.5],
+    length: 9.4, jolt: 4.95, dark: 0.80, card: ['TATAY D', 'Ang Tatay ng Kalsada', 5.0, 6.5],
     clips: [['boss_vo', 0.6, 1.0], ['boss_rev', 2.3, 0.85], ['boss_hit', 4.95, 0.7]],
     lines: [[0.6, 'Teka...'], [1.65, "ano 'yung ilaw na 'yon?"], [3.7, 'Naku po...'], [4.95, 'Si Tatay!'], [6.0, 'Takbo, kamote, takbo!'], [7.9, '']],
     shots: [
@@ -49,23 +49,23 @@ const SCENES = {
       return { hero: [sH, tH], boss: [sB, tB] }
     },
   },
-  cttmo: {
-    length: 7.5, jolt: 4.16, dark: 0.90, card: ['CTTMO', 'Walang helmet? Huli ka!', 4.2, 5.45],
-    clips: [['cttmo_vo', 0.5, 1.0], ['cttmo_siren', 2.2, 0.16], ['boss_hit', 4.16, 0.5]],
-    lines: [[0.5, 'Uy, boss!'], [1.6, 'Nasaan ang helmet mo?'], [3.3, 'Ayan na...'], [4.16, 'CTTMO!'], [5.45, 'Huli ka!'], [6.5, '']],
+  patrol: {
+    length: 7.9, jolt: 4.6, dark: 0.90, card: ['COASTAL PATROL', 'Walang helmet? Huli ka!', 4.65, 5.85],
+    clips: [['patrol_vo', 0.5, 1.0], ['patrol_siren', 2.2, 0.16], ['boss_hit', 4.6, 0.5]],
+    lines: [[0.5, 'Uy, boss!'], [1.85, 'Nasaan ang helmet mo?'], [3.75, 'Ayan na...'], [4.6, 'COASTAL PATROL!'], [5.8, 'Huli ka!'], [6.9, '']],
     shots: [
       { t: 0.0, who: 'hero', from: [[3.0, 1.10, 1.5], [0.2, 0.95, 0.0], 38], to: [[1.35, 1.52, 0.62], [0.30, 1.38, 0.0], 32], go: [0.7, 1.2] },         // push to the bare head on "helmet"
       { t: 2.45, who: 'post', from: [[-3.6, 1.15, -2.1], [0, 1.25, 0.0], 44], to: [[-2.5, 1.45, -1.2], [0, 1.52, 0.0], 38], go: [0.3, 1.2] },            // the officer watches him fly past
-      { t: 4.05, who: 'lead', from: [[8.0, 0.40, 1.3], [-2, 1.0, 0.0], 40], to: [[4.3, 0.75, 0.9], [-1.5, 1.10, 0.0], 38], go: [0.0, 0.8] },             // on the name: four bikes, all lights
-      { t: 5.45, who: 'hero', from: [[2.8, 0.70, -2.2], [-4, 1.0, -0.2], 46], to: [[7.2, 1.25, -2.3], [-4.5, 0.9, -0.4], 42], go: [0.1, 1.9] },          // the whole pack on his back
+      { t: 4.5, who: 'lead', from: [[8.0, 0.40, 1.3], [-2, 1.0, 0.0], 40], to: [[4.3, 0.75, 0.9], [-1.5, 1.10, 0.0], 38], go: [0.0, 0.8] },             // on the name: four bikes, all lights
+      { t: 5.9, who: 'hero', from: [[2.8, 0.70, -2.2], [-4, 1.0, -0.2], 46], to: [[7.2, 1.25, -2.3], [-4.5, 0.9, -0.4], 42], go: [0.1, 1.9] },          // the whole pack on his back
     ],
     act(t, dt, c) {
-      const sH = c.along(SPEED * t), tH = 2.1, post = [c.along(SPEED * 3.0), 5.2], pm = c.traffic.entities.find((e) => e.kind === 'cctmo').mesh, p = K.at(...post), f = pm.userData.f
-      c.rider(sH, tH, dt, { look: sm(5.3, 5.6, t) * (1 - sm(6.3, 6.6, t)), flat: sm(6.6, 7.1, t), lean: Math.sin(t * 1.3) * 0.04 })
+      const sH = c.along(SPEED * t), tH = 2.1, post = [c.along(SPEED * 3.0), 5.2], pm = c.traffic.entities.find((e) => e.kind === 'checkpoint').mesh, p = K.at(...post), f = pm.userData.f
+      c.rider(sH, tH, dt, { look: sm(5.75, 6.05, t) * (1 - sm(6.75, 7.05, t)), flat: sm(7.05, 7.5, t), lean: Math.sin(t * 1.3) * 0.04 })
       pm.visible = true; pm.position.set(p.x, p.y, p.z); pm.rotation.set(0, -p.h, 0); pm.userData.wave(t * 5); f.turn('neck_01', 0, 0.35 * sm(2.8, 3.3, t), 0); f.turn('head', 0, -0.35 + 1.05 * sm(2.7, 3.3, t), 0)
-      const lead = Math.max(6, sH + (t < 4.05 ? -90 : t < 5.45 ? -26 : mix(-9, -6.2, sm(5.45, 7.5, t)))), pack = [[0, 0.2], [-2.6, 2.3], [-2.9, -1.9], [-5.6, 0.5], [-5.9, -3.3], [-6.2, 3.4]]
+      const lead = Math.max(6, sH + (t < 4.5 ? -90 : t < 5.9 ? -26 : mix(-9, -6.2, sm(5.9, 7.9, t)))), pack = [[0, 0.2], [-2.6, 2.3], [-2.9, -1.9], [-5.6, 0.5], [-5.9, -3.3], [-6.2, 3.4]]
       c.traffic.cops.forEach((o, i) => { const [ds, dt2] = pack[i % 6]; c.bike(o.mesh, lead + ds + Math.sin(t * 1.7 + i) * 0.25, 0.8 + dt2, t + i, dt); o.mesh.userData.flash(t + i * 0.13) })
-      c.lamp(c.traffic.cops[0].mesh, 0, 0.92, -0.72, t, t > 3.9 ? 0.55 : 0)
+      c.lamp(c.traffic.cops[0].mesh, 0, 0.92, -0.72, t, t > 4.35 ? 0.55 : 0)
       return { hero: [sH, tH], post, lead: [lead, 1.0] }
     },
   },
@@ -121,7 +121,7 @@ export class Cutscene {
     this.t += dt; const t = this.t, S = this.S; if (t >= S.length) return this.end()
     if (S === SCENES.impound) {
       this.impound.frame(t,this.camera)
-      this.line.textContent = t<2.05 ? 'Huli ka!' : t<6.6 ? 'CTTMO  /  IMPOUND' : 'Motor ko?'
+      this.line.textContent = t<2.05 ? 'Huli ka!' : t<6.6 ? 'COASTAL PATROL  /  IMPOUND' : 'Motor ko?'
       return
     }
     const who = S.act(t, dt, this), k = S.shots.findLast((q) => q.t <= t), u = t - k.t, e = ease((u - k.go[0]) / k.go[1]), C = this.camera

@@ -104,7 +104,7 @@ export function createPS2Textures() {
     ctx.fillStyle = grd; ctx.fillRect(0, h * 0.65, w, h * 0.35)
   })
 
-  // 6. PRRD Black Leather Jacket texture (lapels, zipper, subtle leather sheen)
+  // 6. Tatay D Black Leather Jacket texture (lapels, zipper, subtle leather sheen)
   const leather = makeTex(256, 256, (ctx, w, h) => {
     ctx.fillStyle = '#141518'; ctx.fillRect(0, 0, w, h)
     for (let i = 0; i < 80; i++) {

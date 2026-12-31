@@ -14,3 +14,6 @@ HANDOFF_CLAUDE.md
 concept_*.jpg
 # third-party meme clips without a known licence: they stay on the maker's computer
 site/assets/sound/meme/*.mp3
+REFERENCES.md
+ART_BIBLE.md
+site/assets/models/prrd_bigbike.glb

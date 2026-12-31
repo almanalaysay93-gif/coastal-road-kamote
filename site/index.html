@@ -54,7 +54,7 @@
   #cutSkip{position:absolute;right:3vmin;bottom:3.6vh;z-index:1;font-size:15px;font-weight:500;color:#cfc9bd}
   #cutCard{position:absolute;right:6vw;top:34vh;text-align:right;opacity:0;transform:translateX(60px) skewX(-6deg)} #cutCard b{display:block;font:900 clamp(70px,17vh,170px)/.86 Impact,system-ui;letter-spacing:.01em;color:#fff;text-shadow:0 5px 0 #b3151b,0 12px 34px #000c} #cutCard span{display:inline-block;margin-top:12px;padding:5px 14px;background:#b3151b;font-size:clamp(17px,3vh,28px);font-weight:800;text-shadow:none}
   #cutCard.show{opacity:1;transform:skewX(-6deg);transition:transform .22s cubic-bezier(.1,1.3,.3,1),opacity .08s} #cutCard.gone{opacity:0;transform:translateX(-30px) skewX(-6deg);transition:all .2s}
-  #cutCard.cttmo b{color:#15171b;text-shadow:0 0 0 #000;background:#ffd21c;padding:.06em .14em .02em;font-size:clamp(56px,13vh,130px)} #cutCard.cttmo span{background:#15171b}
+  #cutCard.patrol b{color:#15171b;text-shadow:0 0 0 #000;background:#ffd21c;padding:.06em .14em .02em;font-size:clamp(38px,8vh,84px)} #cutCard.patrol span{background:#15171b}
   @media (prefers-reduced-motion:reduce){#cutCard,#cut::before,#cut::after{transition:none!important}}
   #crash{position:fixed;inset:0;display:none;place-items:center;padding:3vmin;overflow:auto;background:linear-gradient(90deg,#0b0e13e6,#0b0e1399)}
   body.crash #crash{display:grid} body.crash #menu{visibility:hidden}
@@ -97,7 +97,7 @@
 <div id="hud"><div id="siren"></div><i></i><b></b><div id="wanted" role="meter" aria-label="Wanted level" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"></div><div id="stunt"></div><div id="mirror"></div><div id="boss"></div><div id="cops"></div><div id="banner"></div><div id="chain"><div id="chainVal"></div><div id="chainTrack"><div id="chainBar"></div></div></div></div>
 <div id="menu">
   <h1>Coastal Road Kamote</h1>
-  <p id="text">Weave through Davao traffic, bank your points, and stay ahead of CTTMO and PRRD.</p>
+  <p id="text">Weave through Davao traffic, bank your points, and stay ahead of Coastal Patrol and Tatay D.</p>
   <div id="how">
     <section><h2>Controls</h2><dl id="keys">
       <dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>Throttle, brake</dd>
@@ -117,8 +117,8 @@
       <li><b>Pass close.</b> Slip past cars at 40 km/h or more. Under half a metre is a HAPIT, worth 250.</li>
       <li><b>Bank it.</b> A crash loses every point you have not banked.</li>
       <li><b>Watch the signals.</b> Cars blink before they change lanes. Taxis barely do.</li>
-      <li><b>Lose CTTMO.</b> Stunts raise your stars, and stars bring up to six bikes and roadblocks. Three hits and you are caught. Lead them into a car, outrun them, or pull over on the red path for a ₱500 ticket.</li>
-      <li><b>PRRD comes at 2:50.</b> Nobody gets away. Bank before he reaches you.</li>
+      <li><b>Lose Coastal Patrol.</b> Stunts raise your stars, and stars bring up to six bikes and roadblocks. Three hits and you are caught. Lead them into a car, outrun them, or pull over on the red path for a ₱500 ticket.</li>
+      <li><b>Tatay D comes at 2:50.</b> Nobody gets away. Bank before he reaches you.</li>
     </ul></section>
   </div>
   <div id="time" role="group" aria-label="Time of day"><button type="button" value="day" aria-pressed="true">Day</button><button type="button" value="night" aria-pressed="false">Night</button></div>
@@ -126,7 +126,7 @@
 </div>
 <div id="fractureLabel"></div>
 <div id="meme" aria-live="polite"></div>
-<div id="cut"><div id="cutCard"><b>PRRD</b><span>Ang Tatay ng Kalsada</span></div><div id="cutLine"></div><div id="cutSkip">Space to skip</div></div>
+<div id="cut"><div id="cutCard"><b>Tatay D</b><span>Ang Tatay ng Kalsada</span></div><div id="cutLine"></div><div id="cutSkip">Space to skip</div></div>
 <div id="crash" role="dialog" aria-labelledby="ouch"><div id="card">
   <header><h1 id="ouch">Semplang!</h1><p id="why"></p></header>
   <svg id="fig" viewBox="0 0 480 960" role="img" aria-label="Rider X-ray composite with simulated injuries. Rider left appears on the right.">

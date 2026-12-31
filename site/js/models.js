@@ -29,13 +29,13 @@ const load = (name) => loader.loadAsync(`./assets/models/${name}.glb`).then((g) 
     if (!o.isMesh) return
     o.castShadow = o.receiveShadow = true
     for (const t of ['map', 'roughnessMap', 'emissiveMap']) if (o.material[t]) o.material[t].anisotropy = 8
-    if (name === 'char_prrd' && o.material.name === 'Skin') croppedHair(o.material)
+    if (name === 'char_tatay' && o.material.name === 'Skin') croppedHair(o.material)
     if (o.material.name === 'Helmet' || o.material.name === 'Band') o.material.side = THREE.DoubleSide
     if (o.material.name === 'Leaves') { o.material.side = THREE.DoubleSide; o.material.shadowSide = THREE.DoubleSide }
   })
   return g.scene
 })
-const NAMES = ['char_rider', 'char_prrd', 'char_cttmo', 'char_cttmo_moto', 'char_lto', 'char_runner_a', 'char_runner_b', 'char_cyclist', 'bike_raider_drag', 'cttmo_flatbed', 'bike_cruiser', 'bike_patrol', 'bike_road',
+const NAMES = ['char_rider', 'char_tatay', 'char_patrol', 'char_patrol_moto', 'char_lto', 'char_runner_a', 'char_runner_b', 'char_cyclist', 'bike_raider_drag', 'patrol_flatbed', 'bike_cruiser', 'bike_patrol', 'bike_road',
   'car_taxi_white', 'car_taxi_yellow', 'car_taxi_black', 'car_sedan', 'car_suv', 'car_van', 'car_jeepney_a', 'car_jeepney_b', 'houses', 'props']
 let ready = 0; const button = document.querySelector('#go')
 const got = await Promise.all(NAMES.map((n) => load(n).then((m) => { button.textContent = `Loading ${++ready} / ${NAMES.length}`; return m })))

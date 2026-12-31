@@ -14,9 +14,9 @@ U = Path(LS.get_user_data())
 LEG = ['calf_', 'foot_', 'ball_']; HAND = ['hand_', 'index_', 'middle_', 'ring_', 'pinky_', 'thumb_']
 CAST = {   # macro body, cloth asset, painted cloth, shorts?, short sleeves?, hair, shoes, extras
     'rider':    dict(m=(.42, .55, .42, .50), skin='skin_young', suit='male_casualsuit02', cloth='rider_cloth', cut=.47, hair='short01', shoes=None, x=['shades', 'flipflops', 'brow'], tris=(5000, 5200)),
-    'prrd':     dict(m=(.66, .60, .62, .52), skin='skin_mature', suit='male_casualsuit05', cloth='prrd_cloth', shoes='boots', x=['moto:0d0e11:c9ced3', 'shades', 'brow'], tris=(4200, 9000)),
-    'cttmo':    dict(m=(.52, .55, .50, .50), skin='skin_young', suit='male_casualsuit06', cloth='cttmo_cloth', short=1, shoes='boots', x=['cap:16181c', 'belt'], tris=(3000, 3400)),
-    'cttmo_moto': dict(m=(.50, .60, .52, .52), skin='skin_young', suit='male_casualsuit06', cloth='cttmo_cloth', short=1, shoes='boots', x=['moto:eceff2:f3c10c', 'shades', 'belt'], tris=(3000, 3400)),
+    'tatay':     dict(m=(.66, .60, .62, .52), skin='skin_mature', suit='male_casualsuit05', cloth='tatay_cloth', shoes='boots', x=['moto:0d0e11:c9ced3', 'shades', 'brow'], tris=(4200, 9000)),
+    'patrol':    dict(m=(.52, .55, .50, .50), skin='skin_young', suit='male_casualsuit06', cloth='patrol_cloth', short=1, shoes='boots', x=['cap:16181c', 'belt'], tris=(3000, 3400)),
+    'patrol_moto': dict(m=(.50, .60, .52, .52), skin='skin_young', suit='male_casualsuit06', cloth='patrol_cloth', short=1, shoes='boots', x=['moto:eceff2:f3c10c', 'shades', 'belt'], tris=(3000, 3400)),
     'lto':      dict(m=(.55, .58, .52, .53), skin='skin_mature', suit='male_casualsuit06', cloth='lto_cloth', short=1, shoes='boots', x=['cap:16294f', 'belt'], tris=(3000, 3400)),
     'runner_a': dict(m=(.45, .60, .35, .50), skin='skin_young', suit='male_casualsuit06', cloth='runner_a_cloth', short=1, cut=.60, hair='short04', shoes='trainers', x=[], tris=(2600, 2400)),
     'runner_b': dict(m=(.50, .52, .55, .46), skin='skin_mature', suit='male_casualsuit06', cloth='runner_b_cloth', short=1, cut=.60, hair='short01', shoes='trainers', x=[], tris=(2600, 2400)),
@@ -90,7 +90,7 @@ def build(name):
     body = HS.create_human(macro_detail_dict=d); rig = HS.add_builtin_rig(body, 'game_engine')
     add = lambda p, t: HS.add_mhclo_asset(str(next((U / p).glob('*.mhclo'))), body, asset_type=t, subdiv_levels=0)
     H = max(v.co.z for v in body.data.vertices)
-    suit = add('clothes/' + c['suit'], 'Clothes'); set_mat(suit, mat('Cloth', img=image(c['cloth']), rough=.42 if name == 'prrd' else .82))
+    suit = add('clothes/' + c['suit'], 'Clothes'); set_mat(suit, mat('Cloth', img=image(c['cloth']), rough=.42 if name == 'tatay' else .82))
     parts = [suit]
     if c.get('hair'): h = add('hair/' + c['hair'], 'Hair'); set_mat(h, mat('Hair', img=image(c['hair']), rough=.5, alpha=True)); parts.append(h)
     if c.get('shoes'): s = add('clothes/' + {'boots': 'shoes03', 'trainers': 'shoes05'}[c['shoes']], 'Clothes'); set_mat(s, mat('Shoes', img=image(c['shoes']), rough=.5)); finish(s, 900); parts.append(s)
@@ -126,7 +126,7 @@ def build(name):
     def hidden(co, f):
         t = top[f.verts[0].index]
         if t.startswith(tuple(HAND)) or t == 'head': return False
-        if t.startswith(('neck', 'clav', 'spine')): return co.z < nz - (.22 if name == 'prrd' else .035)      # his collar is open: keep the chest behind it
+        if t.startswith(('neck', 'clav', 'spine')): return co.z < nz - (.22 if name == 'tatay' else .035)      # his collar is open: keep the chest behind it
         if t.startswith(tuple(LEG)) or t.startswith('thigh'):
             if c['shoes'] and co.z < .07: return True
             return not cut or co.z > cz + .07
@@ -155,18 +155,18 @@ def build(name):
         elif x.startswith('moto'):                                                  # open-face police helmet with a band and a short peak: moto:shell colour:band colour
             _, shell, band = x.split(':'); hm = mat('Helmet', shell, rough=.38, coat=.25); c0 = (0, mid + .012, ez + .035); r = (hx * 1.38, (back - front) / 2 * 1.30, .148)
             o = prim('uv_sphere', hm, c0, r, segments=28, ring_count=18, radius=1); drop(o, lambda co, f: co.z < -.115 or (co.z < .035 and co.y < -.035)); parts.append(rigid(o, rig, 'head'))
-            o = prim('uv_sphere', mat('Band', band, rough=.25, metal=.8 if name == 'prrd' else 0.), c0, tuple(v * 1.012 for v in r), segments=28, ring_count=18, radius=1); drop(o, lambda co, f: not .035 < co.z < .075); parts.append(rigid(o, rig, 'head'))
+            o = prim('uv_sphere', mat('Band', band, rough=.25, metal=.8 if name == 'tatay' else 0.), c0, tuple(v * 1.012 for v in r), segments=28, ring_count=18, radius=1); drop(o, lambda co, f: not .035 < co.z < .075); parts.append(rigid(o, rig, 'head'))
             parts.append(rigid(prim('uv_sphere', black, (0, front - .02, ez + .075), (hx * 1.05, .06, .008), rot=(.25, 0, 0), segments=20, ring_count=8, radius=1), rig, 'head'))
         elif x == 'helmet':
             hm = mat('Helmet', 'eceff2', rough=.25, coat=.6)
             o = prim('uv_sphere', hm, (0, mid + .008, ez + .062), (hx * 1.22, (back - front) / 2 * 1.22, .098), segments=24, ring_count=14, radius=1); drop(o, lambda co, f: co.z < -.012); parts.append(rigid(o, rig, 'head'))
             for sx in (-.05, 0, .05): parts.append(rigid(prim('cube', black, (sx, mid + .01, ez + .154 - abs(sx) * .55), (.014, .15, .012), rot=(0, sx * 5, 0), size=1, bevel=.004), rig, 'head'))
         elif x == 'belt':
-            pz = rig.data.bones['spine_01'].head_local.z + (.0 if name != 'prrd' else -.03); w = [v.co for v in suit.data.vertices if abs(v.co.z - pz) < .03 and abs(v.co.x) < .25]
+            pz = rig.data.bones['spine_01'].head_local.z + (.0 if name != 'tatay' else -.03); w = [v.co for v in suit.data.vertices if abs(v.co.z - pz) < .03 and abs(v.co.x) < .25]
             rx, y0, y1 = max(abs(v.x) for v in w), min(v.y for v in w), max(v.y for v in w)
             parts.append(rigid(prim('cylinder', black, (0, (y0 + y1) / 2, pz), (rx * 1.04, (y1 - y0) / 2 * 1.07, .022), vertices=28, radius=1, depth=2), rig, 'pelvis'))
             parts.append(rigid(prim('cube', mat('Buckle', 'c9cdd2', rough=.2, metal=.9), (0, y0 - .008, pz), (.05, .012, .038), size=1, bevel=.004), rig, 'pelvis'))
-            if name != 'prrd':
+            if name != 'tatay':
                 for s in (-1, 1): parts.append(rigid(prim('cube', black, (s * rx * .96, (y0 + y1) / 2 - .02, pz - .04), (.045, .08, .11), size=1, bevel=.01), rig, 'pelvis'))
         elif x == 'flipflops':
             sole = mat('Sandal', '21436f', rough=.8)

@@ -1,5 +1,5 @@
-# Coastal Road Kamote — PRRD Final Boss Theme Lyrics
-Title: Ang Tatay ng Kalsada (PRRD Boss Battle — Driftstar Style)
+# Coastal Road Kamote — Tatay D Final Boss Theme Lyrics
+Title: Ang Tatay ng Kalsada (Tatay D Boss Battle — Driftstar Style)
 Style: 148 BPM F minor Dark Pinoy Melodic Trap / Boss Chase Anthem
 Generated: Local ComfyUI ACE-Step 1.5 Turbo AIO (seed 148808), trimmed cleanly at 1:36.85, mastered to -14 LUFS (`site/assets/sound/bgm_boss.mp3`)
 

@@ -1,4 +1,4 @@
-"""Repaints the CC0 MakeHuman clothes textures into the cast of the game: KAMOTE jersey, leather jacket, CTTMO / LTO uniforms, runners, cyclist.
+"""Repaints the CC0 MakeHuman clothes textures into the cast of the game: KAMOTE jersey, leather jacket, Coastal Patrol / LTO uniforms, runners, cyclist.
 usage: python paint_characters.py MAKEHUMAN_ASSET_FOLDER"""
 import sys, os
 from pathlib import Path
@@ -62,7 +62,7 @@ for y0 in (60, 610):                                                            
     ph_flag(d, 830, y0 + 40, 60)
 cloth(j, '#6d6a55', g2, (0, 412, 800, 1024)).save(OUT / 'rider_cloth.jpg', quality=88)
 
-# --- PRRD: green field jacket becomes black leather, striped shirt a dark tee, jeans stay jeans
+# --- Tatay D: green field jacket becomes black leather, striped shirt a dark tee, jeans stay jeans
 s5 = src('clothes/male_casualsuit05'); a = np.asarray(s5, np.float32); l = lum(s5)
 y, x = np.mgrid[0:S, 0:S]; jeans = (y > 560) & (x < 632)
 red = (a[..., 0] - a[..., 1]) > 14
@@ -70,7 +70,7 @@ stripes = np.asarray(Image.fromarray((red & ~jeans).astype('uint8') * 255).filte
 leather = np.stack([(l * 1.0) ** 1.35 * v for v in (150, 152, 160)], -1)
 rng = np.random.default_rng(3); n = np.asarray(Image.fromarray((rng.random((128, 128)) * 255).astype('uint8')).resize((S, S), Image.BICUBIC), np.float32) / 255
 leather = leather * (.7 + .6 * n[..., None]); out = np.where(jeans[..., None], a * .82, leather); out = np.where(stripes[..., None], np.array([30, 30, 33.]), out)
-Image.fromarray(np.clip(out, 0, 255).astype('uint8')).save(OUT / 'prrd_cloth.jpg', quality=88)
+Image.fromarray(np.clip(out, 0, 255).astype('uint8')).save(OUT / 'tatay_cloth.jpg', quality=88)
 
 # --- shirts on male_casualsuit06. Islands: front x 50-300, back x 430-690 (y 40-400), sleeves x 730-990
 s6 = src('clothes/male_casualsuit06'); clean = np.asarray(s6).copy(); m = np.zeros((S, S), 'uint8'); m[100:220, 190:680] = 255; m[150:190, 730:760] = 255
@@ -84,12 +84,12 @@ def uniform(shirt, trim, trousers, label, name):
     for sx in (-70, 70):
         d.rectangle([fx + sx - 34, 130, fx + sx + 34, 205], outline=trim, width=4); d.rectangle([fx + sx - 34, 130, fx + sx + 34, 148], outline=trim, width=4)
     d.polygon([(fx + 52, 100), (fx + 86, 100), (fx + 82, 124), (fx + 69, 136), (fx + 56, 124)], fill='#d9b23a'); d.rectangle([fx - 100, 112, fx - 42, 126], fill='#15171b')
-    text(d, (bx, 150), label, 66 if len(label) < 5 else 50, '#15171b' if name == 'cttmo' else '#fff'); text(d, (bx, 200), 'DAVAO CITY' if name == 'cttmo' else 'ENFORCER', 26, '#15171b' if name == 'cttmo' else '#fff')
+    text(d, (bx, 150), label, 66 if len(label) < 5 else 46, '#15171b' if name == 'patrol' else '#fff'); text(d, (bx, 200), 'PATROL' if name == 'patrol' else 'ENFORCER', 46 if name == 'patrol' else 26, '#15171b' if name == 'patrol' else '#fff')
     d.rectangle([720, 300, 1000, 330], fill=trim)
     cloth(j, trousers, s6c, BOX).save(OUT / f'{name}_cloth.jpg', quality=88)
 
 
-uniform('#f3c40f', '#a77f05', '#1b1c20', 'CTTMO', 'cttmo'); uniform('#2f66b4', '#1c3f78', '#1a2440', 'LTO', 'lto')
+uniform('#f3c40f', '#a77f05', '#1b1c20', 'COASTAL', 'patrol'); uniform('#2f66b4', '#1c3f78', '#1a2440', 'LTO', 'lto')
 for name, c, tr, sh in (('runner_a', '#e8eaec', '#23365f', '#23252b'), ('runner_b', '#d9541e', '#f0f0ee', '#1b1d24'), ('runner_c', '#1f4f94', '#e8eaec', '#30343c')):
     j = Image.new('RGB', (S, S), c); d = ImageDraw.Draw(j)
     for x0 in (45, 425): d.rectangle([x0, 60, x0 + 14, 430], fill=tr); d.rectangle([x0 + 247, 60, x0 + 262, 430], fill=tr)

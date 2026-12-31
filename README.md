@@ -1,6 +1,6 @@
 # Coastal Road Kamote
 
-A 3D motorcycle chase in the browser, on the Davao City Coastal Road. Weave through taxis and jeepneys, do stunts, bank your points, and stay ahead of CTTMO and the boss.
+A 3D motorcycle chase in the browser, on the Davao City Coastal Road. Weave through taxis and jeepneys, do stunts, bank your points, and stay ahead of Coastal Patrol and the boss.
 
 Needs a computer with a keyboard and a browser with WebGL 2 (Chrome or Edge). No install, no build step.
 

@@ -1,5 +1,5 @@
 import { OpenPipe } from './open-pipe.js'
-// PROCEDURAL SOUND: Web Audio 150cc kamote engine, wind, horns, near-miss whoosh, crash, and PRRD big-bike V-twin rumble.
+// PROCEDURAL SOUND: Web Audio 150cc kamote engine, wind, horns, near-miss whoosh, crash, and Tatay D big-bike V-twin rumble.
 const MEMES = ['gasp', 'ding', 'galing', 'ulit', 'cheer', 'bangkay', 'talon', 'aray', 'finish', 'tawa', 'oops', 'gigil', 'paano', 'biro', 'problema', 'hoy', 'dun', 'kamote', 'kamote_end']
 export class Sound {
   constructor() {
@@ -18,9 +18,9 @@ export class Sound {
     if (!AC) return
     this.ctx = new AC()
     this.ready = true
-    this.load('boss_vo', 'boss_rev', 'boss_hit', 'cttmo_vo', 'cttmo_siren', 'intro_vo', 'cop1', 'cop2', 'cop3', 'cop4', 'cop_ticket', ...MEMES.map((n) => 'meme/' + n))
+    this.load('boss_vo', 'boss_rev', 'boss_hit', 'patrol_vo', 'patrol_siren', 'intro_vo', 'cop1', 'cop2', 'cop3', 'cop4', 'cop_ticket', ...MEMES.map((n) => 'meme/' + n))
 
-    // Background music: cruising Kamote anthem + PRRD final boss battle theme (both routed through GainNodes for smooth crossfade/ducking)
+    // Background music: cruising Kamote anthem + Tatay D final boss battle theme (both routed through GainNodes for smooth crossfade/ducking)
     const makeTrack = (srcPath) => {
       const a = new Audio(srcPath)
       a.loop = true
@@ -45,7 +45,7 @@ export class Sound {
     this.engGain.connect(this.ctx.destination)
     this.pipe = new OpenPipe(this.ctx,this.engGain)
 
-    // PRRD Big Bike V-twin rumble
+    // Tatay D Big Bike V-twin rumble
     this.bossOsc = this.ctx.createOscillator()
     this.bossOsc.type = 'triangle'
     this.bossOsc.frequency.value = 36
@@ -54,7 +54,7 @@ export class Sound {
     this.bossOsc.connect(this.bossGain).connect(this.ctx.destination)
     this.bossOsc.start()
 
-    // CTTMO siren: a wail that gets louder as the bikes come closer
+    // Coastal Patrol siren: a wail that gets louder as the bikes come closer
     this.sirOsc = this.ctx.createOscillator(); this.sirOsc.type = 'triangle'; this.sirOsc.frequency.value = 900
     this.sirGain = this.ctx.createGain(); this.sirGain.gain.value = 0
     this.sirOsc.connect(this.sirGain).connect(this.ctx.destination); this.sirOsc.start()

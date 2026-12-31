@@ -7,7 +7,7 @@ const floor = x => .95 * T.MathUtils.clamp(1+x/3,0,1)
 const vec = (x,y,z)=>new T.Vector3(x,y,z)
 export function impoundSet(scene) {
   const root=new T.Group(), rider=new T.Group(), bike=MODEL.bike_raider_drag.clone(true)
-  const truck=MODEL.cttmo_flatbed.clone(true)
+  const truck=MODEL.patrol_flatbed.clone(true)
   const man=new Figure('char_rider',1.05)
   scene.add(root)
   root.add(truck,bike,rider)

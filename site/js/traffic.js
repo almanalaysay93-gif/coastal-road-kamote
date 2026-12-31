@@ -1,4 +1,4 @@
-// TRAFFIC, ENFORCERS & PRRD: Blender cars and jeepneys, MakeHuman runners, cyclists, CTTMO, LTO and the boss on his cruiser. Rules of the road and of the chase are here too.
+// TRAFFIC, ENFORCERS & Tatay D: Blender cars and jeepneys, MakeHuman runners, cyclists, Coastal Patrol, LTO and the boss on his cruiser. Rules of the road and of the chase are here too.
 import * as THREE from 'three'
 import * as K from './route.js'
 import { MODEL, Figure } from './models.js'
@@ -44,7 +44,7 @@ const coneG = new THREE.CylinderGeometry(0.035, 0.17, 0.68, 14).translate(0, 0.3
 function cone(x, z) { const g = new THREE.Group(); for (const [a, m] of [[coneG, orange], [baseG, orange], [bandG, white]]) { const o = new THREE.Mesh(a, m); o.castShadow = true; g.add(o) } g.position.set(x, 0, z); return g }
 
 function makeEnforcer(isLTO) {
-  const g = person(isLTO ? 'char_lto' : 'char_cttmo', 1.02), f = g.userData.f, p = paddle(); f.root.rotation.y = Math.PI; g.add(cone(-1.1, 0), cone(1.1, 0), p); f.grip(0.9)
+  const g = person(isLTO ? 'char_lto' : 'char_patrol', 1.02), f = g.userData.f, p = paddle(); f.root.rotation.y = Math.PI; g.add(cone(-1.1, 0), cone(1.1, 0), p); f.grip(0.9)
   f.turn('thigh_l', 0, 0, 0.05); f.turn('thigh_r', 0, 0, -0.05); f.turn('upperarm_l', 0.05, 0, 0.50); f.turn('lowerarm_l', -0.35, 0, 0.15)
   g.userData.wave = (ph) => {
     const y = 1.42 + Math.sin(ph) * 0.05, x = -0.36 + Math.sin(ph * 0.5) * 0.07
@@ -66,8 +66,8 @@ function makeCyclist() {
   return g
 }
 
-function makePRRD() {
-  const g = new THREE.Group(), b = MODEL.bike_cruiser.clone(true), f = new Figure('char_prrd', 1.09); g.add(b, f.root, blob(1.3, 2.9)); f.grip(1); g.updateMatrixWorld(true)
+function makeTatay() {
+  const g = new THREE.Group(), b = MODEL.bike_cruiser.clone(true), f = new Figure('char_tatay', 1.09); g.add(b, f.root, blob(1.3, 2.9)); f.grip(1); g.updateMatrixWorld(true)
   f.sit(0, 0.87, 0.30, 0.30, 0.9); g.updateMatrixWorld(true)
   for (const [n, k] of [['l', -1], ['r', 1]]) {
     f.reach(`upperarm_${n}`, `lowerarm_${n}`, `hand_${n}`, k * 0.40, 1.13, -0.17, k * 0.9, -0.5, 0.2); f.point(`hand_${n}`, `middle_01_${n}`, k * 0.15, -0.3, -1)
@@ -80,12 +80,12 @@ const amber = new THREE.MeshBasicMaterial({ color: 0xffa010 }), lampG = new THRE
 function signals(g, x, y, z) { return [-1, 1].map((k) => { const m = new THREE.Mesh(lampG, amber); m.position.set(k * x, y, z); m.visible = false; g.add(m); return m }) }
 
 const plateText = (() => {
-  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 96; const x = cv.getContext('2d'); x.fillStyle = '#f3c10c'; x.fillRect(0, 0, 256, 96); x.fillStyle = '#15171b'; x.font = '900 66px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('CTTMO', 128, 52)
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 96; const x = cv.getContext('2d'); x.fillStyle = '#f3c10c'; x.fillRect(0, 0, 256, 96); x.fillStyle = '#15171b'; x.font = '900 34px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('COASTAL', 128, 31); x.fillText('PATROL', 128, 68)
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map: t, roughness: 0.4 })
 })()
 const RED = new THREE.Color(6, 0.15, 0.1), BLUE = new THREE.Color(0.1, 0.5, 7), OFF = new THREE.Color(0.04, 0.05, 0.08)
 function makeCop() {
-  const g = new THREE.Group(), b = MODEL.bike_patrol.clone(true), f = new Figure('char_cttmo_moto', 1.06); g.add(b, f.root, blob(1.2, 2.6)); f.grip(1)
+  const g = new THREE.Group(), b = MODEL.bike_patrol.clone(true), f = new Figure('char_patrol_moto', 1.06); g.add(b, f.root, blob(1.2, 2.6)); f.grip(1)
   f.sit(0, 0.98, 0.24, 0.42, 0.85); g.updateMatrixWorld(true)
   for (const [n, k] of [['l', -1], ['r', 1]]) {
     f.reach(`upperarm_${n}`, `lowerarm_${n}`, `hand_${n}`, k * 0.35, 1.155, -0.20, k * 0.9, -0.4, 0.3); f.point(`hand_${n}`, `middle_01_${n}`, k * 0.12, -0.3, -1)
@@ -166,22 +166,22 @@ export function traffic(scene) {
 
   for (let i = 0; i < 12; i++) {
     const s = 260 + i * 270
-    const isLTO = i % 3 === 2                                  // two CTTMO checkpoints for every LTO one
+    const isLTO = i % 3 === 2                                  // two Coastal Patrol checkpoints for every LTO one
     const t = i % 2 === 0 ? 5.0 : -5.0                 // at the edge: they close one outer lane
     const mesh = makeEnforcer(isLTO)
     scene.add(mesh)
-    entities.push({ kind: isLTO ? 'lto' : 'cctmo', mesh, s, t, v: 0, hw: 1.25, hl: 0.7, phase: i })
+    entities.push({ kind: isLTO ? 'lto' : 'checkpoint', mesh, s, t, v: 0, hw: 1.25, hl: 0.7, phase: i })
   }
 
-  const prrdMesh = makePRRD()
-  prrdMesh.visible = false
-  scene.add(prrdMesh)
-  const boss = { active: false, s: 0, t: 0, v: 26, distBehind: 140, mesh: prrdMesh }
+  const tatayMesh = makeTatay()
+  tatayMesh.visible = false
+  scene.add(tatayMesh)
+  const boss = { active: false, s: 0, t: 0, v: 26, distBehind: 140, mesh: tatayMesh }
 
-  // CTTMO: up to six patrol bikes, one after the other. They catch up, come alongside, then cut in. gap: metres ahead of the player (negative = behind)
+  // Coastal Patrol: up to six patrol bikes, one after the other. They catch up, come alongside, then cut in. gap: metres ahead of the player (negative = behind)
   let halt = 0, pardon = 0                                   // seconds the player stands at the side, and the time until which a paid ticket protects
   let hits = 0, hitAt = 0                                      // side-swipes taken: the third one is the arrest, one is forgiven after 8 to 11 s
-  const block = { e: { kind: 'cctmo', mesh: makeBlock(), s: 0, t: 99, v: 0, hw: 1.9, hl: 1.1, phase: 2 }, on: false, next: 45 }; scene.add(block.e.mesh); entities.push(block.e)
+  const block = { e: { kind: 'checkpoint', mesh: makeBlock(), s: 0, t: 99, v: 0, hw: 1.9, hl: 1.1, phase: 2 }, on: false, next: 45 }; scene.add(block.e.mesh); entities.push(block.e)
   let rest = 0                                               // no new attack before this time
   // from: second of the ride, stars: wanted level from which this one joins
   const cops = [[22, 0], [36, 0], [52, 0], [70, 1], [60, 3], [80, 4]].map(([from, stars], i) => { const mesh = makeCop(); scene.add(mesh); return { mesh, from, stars, roll: 0, spin: 0, turn: 0, side: i % 2 ? -1 : 1, state: 'off', gap: -90, t: 0, v: 0, clock: 0 } })
@@ -221,7 +221,7 @@ export function traffic(scene) {
   }
 
   const chase = (c, i, ride, dt, onEvent) => {
-    const r = ride.r, say = (n) => onEvent('cttmo', n)
+    const r = ride.r, say = (n) => onEvent('patrol', n)
     if (c.state === 'off') { if (ride.time < c.from || ride.wanted < c.stars || ride.down) return; c.state = 'chase'; c.gap = -85; c.t = r.t; c.v = r.v + 6; c.clock = 0; c.mesh.visible = true; say(i ? 'more' : 'start') }
     if (c.state === 'wreck') {                                                      // on its side, spinning, sparks; then a new one takes the place far behind
       c.clock += dt; c.v = Math.max(0, c.v - 10 * dt); c.gap = Math.max(-400, c.gap + (c.v - r.v) * dt); c.spin *= Math.exp(-1.5 * dt); c.turn += c.spin * dt; c.roll += (c.side * 1.42 - c.roll) * (1 - Math.exp(-5 * dt)); c.t = K.clamp(c.t + c.side * 1.6 * Math.exp(-2 * c.clock) * dt, -7, 7)
@@ -259,7 +259,7 @@ export function traffic(scene) {
     if (hits > 0 && ride.time - hitAt > (W < 4 ? 8 : 11)) { hits--; hitAt = ride.time }
     if (c.state !== 'drop' && c.clock > 0 && calm && !obeys && !ride.down && Math.abs(c.gap) < 1.9 && Math.abs(c.t - r.t) < 0.78 && r.y < K.axisY(r.s) + 0.7) {
       const away = Math.sign(r.t - c.t) || 1; hits++; hitAt = ride.time
-      if (hits >= 3) { hits = 0; c.state = 'drop'; c.clock = 0; ride.fall('cttmo', { v: c.v, side: away }); onEvent('crash', 'cttmo'); c.gap = -25; say('huli') }
+      if (hits >= 3) { hits = 0; c.state = 'drop'; c.clock = 0; ride.fall('patrol', { v: c.v, side: away }); onEvent('crash', 'patrol'); c.gap = -25; say('huli') }
       else { ride.shove = away * 7.5; r.v *= 0.90; c.state = 'chase'; c.clock = -0.9; c.t -= away * 0.35; c.side = -away; onEvent('bump', { hits, x: (r.x + c.mesh.position.x) / 2, z: (r.z + c.mesh.position.z) / 2, c }) }
     }
     const p = K.at(K.wrapS(r.s + c.gap), c.t), u = c.mesh.userData
@@ -280,7 +280,7 @@ export function traffic(scene) {
     // a taunt: whoever chases comes at once. Gives back who heard it
     provoke(ride) {
       const c = cops.filter((o) => o.state === 'chase' && o.gap > -45).sort((a, b) => b.gap - a.gap)[0]
-      if (c) { rest = 0; c.clock = 9; return 'cttmo' }
+      if (c) { rest = 0; c.clock = 9; return 'patrol' }
       if (boss.active && boss.distBehind < 45) return 'boss'
       return entities.some((e) => e.kind !== 'lto' && Math.abs(delta(e.s, ride.r.s)) < 16) ? 'car' : ''
     },
@@ -298,7 +298,7 @@ export function traffic(scene) {
         if (e.drives) drive(e, r, dt, onEvent)
         e.s = K.wrapS(e.s + e.v * dt)
         // Keep traffic dense around the rider: anything far behind or far ahead respawns 180-600 m ahead, out of sight
-        if (e.kind !== 'lto' && e.kind !== 'cctmo') {
+        if (e.kind !== 'lto' && e.kind !== 'checkpoint') {
           let d0 = K.wrapS(e.s - r.s); if (d0 > K.LEN / 2) d0 -= K.LEN
           if (d0 < -80 || d0 > 650) {
             if (e.drives) { e.targetT = undefined; e.v = e.cruise * e.dir; e.stun = 0 }
@@ -344,17 +344,17 @@ export function traffic(scene) {
       // road block: from three stars on, one lane stays open
       if (block.on) {
         const d = delta(block.e.s, r.s)
-        if (d < -25) { block.on = false; block.e.t = 99; block.e.mesh.visible = false; if (!ride.down) { ride.unbanked += 200; ride.chainT = 4; onEvent('cttmo', 'blockpass') } }
+        if (d < -25) { block.on = false; block.e.t = 99; block.e.mesh.visible = false; if (!ride.down) { ride.unbanked += 200; ride.chainT = 4; onEvent('patrol', 'blockpass') } }
       } else if (!ride.down && ride.wanted >= 3 && ride.time > block.next && r.s + 330 < K.LEN && !K.junction(K.wrapS(r.s + 260), 25)) {
         const outer = Math.random() < 0.5; Object.assign(block.e, { s: r.s + 260, t: outer ? 5.2 : 1.35, hw: outer ? 2.05 : 1.7 }); block.on = true; block.next = ride.time + 24; block.e.mesh.visible = true
         for (const o of entities) if (o.drives && o.dir > 0 && Math.abs(delta(o.s, block.e.s)) < 16) o.s = K.wrapS(o.s + 70)
-        onEvent('cttmo', outer ? 'blockR' : 'blockL')
+        onEvent('patrol', outer ? 'blockR' : 'blockL')
       }
 
       if (!ride.done) cops.forEach((c, i) => chase(c, i, ride, dt, onEvent))
       // stopped on the red path with a patrol close by: a ticket, and they leave the player alone for a while
       halt = !ride.down && r.v < 2.5 && Math.abs(r.t) > 5.7 && ride.time > pardon && cops.some((c) => c.state !== 'off' && c.state !== 'drop' && c.gap > -30) ? halt + dt : 0
-      if (halt > 0.8) { halt = 0; pardon = ride.time + 18; rest = pardon; hits = 0; for (const c of cops) if (c.state !== 'off') { c.state = 'drop'; c.clock = -12 } onEvent('cttmo', 'ticket') }
+      if (halt > 0.8) { halt = 0; pardon = ride.time + 18; rest = pardon; hits = 0; for (const c of cops) if (c.state !== 'off') { c.state = 'drop'; c.clock = -12 } onEvent('patrol', 'ticket') }
 
       if (!ride.done && !ride.down && ride.time >= bossStart) {
         if (!boss.active) {
@@ -378,7 +378,7 @@ export function traffic(scene) {
         if (boss.distBehind <= 1.8) {
           ride.bank()
           ride.done = true
-          ride.caughtByPRRD = true
+          ride.caughtByTatay = true
           onEvent('caught', ride.time)
         }
       }

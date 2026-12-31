@@ -48,7 +48,7 @@ export class Ride {
     this.done = false
     this.shove = 0
     this.down = false // lying on the road: time stands still until recover()
-    this.caughtByPRRD = false
+    this.caughtByTatay = false
     this.reset(K.START, 12)
   }
 

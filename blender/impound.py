@@ -1,4 +1,4 @@
-"""CTTMO recovery truck. Bed lip at origin, winch along +X."""
+"""Coastal Patrol recovery truck. Bed lip at origin, winch along +X."""
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent))
@@ -64,9 +64,9 @@ for j in range(4):B(steel,5.34,0,1.19+j*.09,.04,.96,.025)
 B(steel,5.27,0,.79,.21,2.13,.23)
 B(dark,4.37,0,2.63,.33,1.5,.099)
 B(amber,4.37,0,2.72,.28,1.39,.12)
-label('CTTMO',4.43,-1.03,1.448,.302,blue)
+label('COASTAL PATROL',4.43,-1.03,1.448,.150,blue)
 label('DAVAO CITY',4.43,-1.044,1.056,.146,white)
-label('CTTMO   /   IMPOUND',1.76,-1.111,.891,.159,white)
+label('COASTAL PATROL  /  IMPOUND',1.76,-1.111,.891,.159,white)
 join('Recovery',P)
-export('cttmo_flatbed.glb')
-bpy.ops.wm.save_as_mainfile(filepath=str(HERE/'CTTMO-Flatbed.blend'))
+export('patrol_flatbed.glb')
+bpy.ops.wm.save_as_mainfile(filepath=str(HERE/'Patrol-Flatbed.blend'))
