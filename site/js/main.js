@@ -12,7 +12,7 @@ import { traffic } from './traffic.js'
 import { Ragdoll } from './ragdoll.js'
 import { Cutscene } from './cutscene.js'
 import { Pursuit } from './pursuit.js'
-import { PHONE, pad, touchControls, wide, lens } from './touch.js'
+import { PHONE, pad, touchControls, wide, lens, fullScreen, onFull } from './touch.js'
 import { Sound } from './sound.js'
 
 const Q = new URLSearchParams(location.search), BOT = Q.has('bot'), STILL = Q.has('man')
@@ -206,12 +206,14 @@ function getUp() {
   standUp(); setMode('play'); lock()
 }
 function standUp() { doll.stop(); ride.recover(); roadTraffic.clear(ride); crash = null; snap = true; if (helmetCam) man.setHelmetCam(true) }
-$('#up').addEventListener('click', () => { if (crash?.shown > 0.5) getUp() })
+$('#up').addEventListener('click', () => { wide(); if (crash?.shown > 0.5) getUp() })
 
 function pause() { say('Paused. Tatay D is waiting on the highway.', 'Ride on'); setMode('pause') }
 $('#go').addEventListener('click', () => { wide(); play() })
 const press = (code) => dispatchEvent(new KeyboardEvent('keydown', { code }))
-touchControls(down, { taunt, bank: () => press('KeyB'), pause: () => { if (mode === 'play' && !ride.down) pause() } })
+const screenButton = () => fullScreen((t) => { if (mode === 'play') showBanner(t, '#ffd166'); else $('#text').textContent = t })
+$('#full').addEventListener('click', screenButton); onFull((on) => { document.body.classList.toggle('full', on); $('#full').textContent = on ? 'Exit full screen' : 'Full screen' })
+touchControls(down, { full: screenButton, taunt, bank: () => press('KeyB'), pause: () => { if (mode === 'play' && !ride.down) pause() } })
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play' && !BOT) pause() })
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); say('The graphics of this device gave up. Load the page again.', 'Load again'); setMode('pause'); $('#go').onclick = () => location.reload() })
 // music and memes also as buttons in the menu, for phones without keys
@@ -367,13 +369,13 @@ function step(dt, draw = true) {
   const st = r.superman > 0.5 ? 'SUPERMAN +16%' : r.stand > 0.5 ? 'STANDING STUNT' : r.wheelie > 0.5 ? 'WHEELIE' : ''
   $('#stunt').textContent = st
   $('#cops').style.display = cop ? 'block' : 'none'
-  if (cop) $('#cops').textContent = `COASTAL PATROL x${pursuing.length}  ${cop.t < r.t ? '◀' : '▶'} ${Math.abs(cop.gap) < 3 ? 'ALONGSIDE' : Math.round(-cop.gap) + ' m behind'}`
+  if (cop) $('#cops').textContent = `${PHONE ? 'PATROL' : 'COASTAL PATROL'} x${pursuing.length} ${cop.t < r.t ? '◀' : '▶'} ${Math.abs(cop.gap) < 3 ? 'BESIDE' : Math.max(1, Math.round(-cop.gap)) + ' m'}`
   const full = Math.round(ride.asar * 100), box = $('#asar'); box.setAttribute('aria-valuenow', full); box.classList.toggle('hot', ride.hot); box.classList.toggle('angry', !ride.hot && full >= 60)
   $('#asarBar').style.transform = `scaleX(${ride.asar})`; $('#asarX').textContent = ride.hot ? 'HULI MODE' : `x${ride.gain}`
   if (roadTraffic.boss.active) {
     const lat = roadTraffic.boss.t - r.t
     const arrow = lat < -0.6 ? '↙' : lat > 0.6 ? '↘' : '▼'
-    $('#boss').textContent = `${arrow} TATAY D BIG BIKE: ${Math.round(roadTraffic.boss.distBehind)} m BEHIND ${arrow}`
+    $('#boss').textContent = `${arrow} TATAY D ${Math.round(roadTraffic.boss.distBehind)} m`
   }
   setWanted(ride.wanted)
   if (draw && mode === 'play' && crash?.replay) drawBreak(renderer, crash.replay.part, crash.replay.time)

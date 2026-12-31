@@ -95,7 +95,8 @@
 
   #menu{grid-auto-rows:max-content} @media (max-height:860px) and (min-width:821px){#menu{gap:10px;padding:3vmin 5vmin}#menu h1{font-size:46px}#how{font-size:15px}#keys{gap:4px 14px}kbd{padding:1px 7px;font-size:13px}#rules{gap:5px;max-width:36em}#time button{padding:6px 22px}#go{padding:11px 30px}}
   /* phones */
-  #touch,#touchHow,#opts,#turn{display:none}
+  #touch,#touchHow,#turn,#music,#memes{display:none} #opts{display:flex;gap:10px} body.touch :is(#music,#memes){display:block}
+  #touch .screen{left:calc(var(--l) + 128px);top:calc(var(--t) + 62px)} #touch button.screen::before,#opts #full::before{content:"";mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12V5h7M20 5h7v7M27 20v7h-7M12 27H5v-7'/%3E%3C/svg%3E") center/contain no-repeat} #touch button.screen::before{width:20px;height:20px;margin:auto} #opts #full::before{display:inline-block;width:1.1em;height:1.1em;margin-right:.45em;vertical-align:-.18em;background:#ffd166} body.full #touch button.screen::before,body.full #opts #full::before{mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v7H5M20 5v7h7M27 20h-7v7M12 27v-7H5'/%3E%3C/svg%3E") center/contain no-repeat}
   #opts button{background:#0006;color:#f4efe6;border:2px solid #ffffff55;padding:9px 16px;font-size:16px} #opts button[aria-pressed="true"]{border-color:#ffd166;color:#ffd166}
   body.touch{--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right));--b:max(14px,env(safe-area-inset-bottom));--t:max(10px,env(safe-area-inset-top));touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:#0000;overscroll-behavior:none}
   body.touch canvas{touch-action:none}
@@ -117,7 +118,12 @@
   body.touch #menu{grid-auto-rows:max-content} body.touch #menu h1,body.touch #text{order:-3} body.touch #time{order:-2} body.touch #opts{order:-1} body.touch #turn{order:-1} body.touch.touch:not(.play):not(.crash) #meme{opacity:0}
   body.touch #go,body.touch #up{box-shadow:0 0 0 14px #0b0e13f2,0 40px 0 14px #0b0e13f2;outline:none}
   body.touch #asar{bottom:calc(var(--b) + 48px);width:min(30vw,250px);font-size:12px;gap:7px} body.touch #asarTrack{height:9px}
-  @media (orientation:portrait){ body.touch #asar{bottom:auto;left:var(--l);transform:none;top:calc(var(--t) + 146px);width:62vw} body.touch #turn{display:block;color:#ffd166;font-size:14px} body.touch #hud #banner{top:24%;width:90vw} body.touch #cops{top:calc(var(--t) + 112px)} body.touch #boss{top:calc(var(--t) + 172px)} body.touch #steer{height:44%} #touch .bank{right:calc(var(--r) + 4px);bottom:calc(var(--b) + 222px)} #touch .taunt{right:calc(var(--r) + 80px);bottom:calc(var(--b) + 172px)} body.touch #chain{bottom:calc(var(--b) + 285px)} }
+  /* every message has its own row: tags, buttons, banner, meme */
+  #mirror.on~#banner{top:calc(2.2vmin + min(38vw,64vh)/3.6 + 58px)} @media (max-width:1180px){#mirror{width:26vw} #mirror.on~#boss{top:calc(2.2vmin + 26vw/3.6 + 12px)} #hud #mirror.on~#banner{top:calc(2.2vmin + 26vw/3.6 + 54px)}}
+  body.touch #hud #banner{top:calc(var(--t) + 106px)} body.touch #meme{top:calc(var(--t) + 134px)}
+  /* with the bars of the browser a phone held sideways has only about 300 points of height */
+  @media (orientation:landscape) and (max-height:345px){ #touch button{zoom:.84} #touch :is(.back,.pause,.screen){zoom:.9} #stick{zoom:.86} body.touch #hud b{font-size:22px} body.touch #asar{bottom:calc(var(--b) + 40px)} body.touch #hud #banner{top:calc(var(--t) + 90px);font-size:15px} body.touch #meme{top:calc(var(--t) + 110px);font-size:21px} }
+  @media (orientation:portrait){ body.touch #asar{bottom:auto;left:var(--l);transform:none;top:calc(var(--t) + 146px);width:62vw} body.touch #turn{display:block;color:#ffd166;font-size:14px} body.touch #hud #banner{top:calc(var(--t) + 176px);width:92vw} body.touch #meme{top:calc(var(--t) + 232px)} body.touch #cops{top:calc(var(--t) + 112px)} body.touch #boss{top:calc(var(--t) + 112px);left:auto;right:var(--r);transform:none;font-size:13px;padding:5px 9px} body.touch #steer{height:44%} #touch .bank{right:calc(var(--r) + 4px);bottom:calc(var(--b) + 222px)} #touch .taunt{right:calc(var(--r) + 80px);bottom:calc(var(--b) + 172px)} body.touch #chain{bottom:calc(var(--b) + 285px)} }
   @media (orientation:landscape) and (max-height:480px){ body.touch #how{grid-template-columns:1fr 1.3fr} body.touch #fig{height:230px} body.touch #card{grid-template-columns:auto 1fr 1fr;gap:4px 22px} body.touch #card .bike{grid-column:auto} body.touch #card li{padding-bottom:2px} }
 </style>
 <link rel="stylesheet" href="icons.css">
@@ -127,7 +133,7 @@
 <div id="hud"><div id="siren"></div><i></i><b></b><div id="wanted" role="meter" aria-label="Wanted level" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"></div><div id="stunt"></div><div id="mirror"></div><div id="boss"></div><div id="cops"></div><div id="banner"></div><div id="asar" role="meter" aria-label="Taunt meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span>TAUNT</span><div id="asarTrack"><div id="asarBar"></div></div><strong id="asarX">x1</strong></div><div id="chain"><div id="chainVal"></div><div id="chainTrack"><div id="chainBar"></div></div></div></div>
 <div id="touch"><div id="steer"><div id="stick"><div id="knob"></div></div></div>
   <button type="button" class="brake" data-key="KeyS">Brake</button><button type="button" class="super" data-key="KeyE">Superman</button><button type="button" class="wheelie" data-key="Space">Wheelie</button><button type="button" class="stand" data-key="KeyQ">Stand</button>
-  <button type="button" class="bank" data-act="bank">Bank</button><button type="button" class="taunt" data-act="taunt">Taunt</button><button type="button" class="small back" data-key="KeyV">Back</button><button type="button" class="small pause" data-act="pause" aria-label="Pause">II</button>
+  <button type="button" class="bank" data-act="bank">Bank</button><button type="button" class="taunt" data-act="taunt">Taunt</button><button type="button" class="small back" data-key="KeyV">Back</button><button type="button" class="small pause" data-act="pause" aria-label="Pause">II</button><button type="button" class="small screen" data-act="full" aria-label="Full screen"></button>
 </div>
 <div id="menu">
   <h1>Coastal Road Kamote</h1>
@@ -159,7 +165,7 @@
     </ul></section>
   </div>
   <p id="turn">Turn your phone sideways for a wider view.</p>
-  <div id="opts"><button type="button" id="music" aria-pressed="true">Music</button><button type="button" id="memes" aria-pressed="true">Memes</button></div>
+  <div id="opts"><button type="button" id="full">Full screen</button><button type="button" id="music" aria-pressed="true">Music</button><button type="button" id="memes" aria-pressed="true">Memes</button></div>
   <div id="time" role="group" aria-label="Time of day"><button type="button" value="day" aria-pressed="true">Day</button><button type="button" value="night" aria-pressed="false">Night</button></div>
   <button id="go" disabled>Loading</button>
 </div>

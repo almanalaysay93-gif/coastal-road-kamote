@@ -20,8 +20,17 @@ export function touchControls(down, act) {
   for (const n of ['gesturestart', 'dblclick']) document.addEventListener(n, (e) => e.preventDefault(), { passive: false })
 }
 
-// full screen and sideways, where the phone allows it (iPhones do not)
-export function wide() { if (!PHONE || document.fullscreenElement) return; const p = document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); p?.then?.(() => screen.orientation?.lock?.('landscape')?.catch?.(() => {})).catch(() => {}) }
+// full screen and sideways, where the phone allows it. iPhones have no full screen for pages: there the game goes to the home screen
+const full = () => document.fullscreenElement || document.webkitFullscreenElement
+export function fullScreen(tell) {
+  const d = document.documentElement, go = d.requestFullscreen || d.webkitRequestFullscreen
+  if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) return
+  if (!go) { tell('On iPhone: tap Share, then Add to Home Screen. Open the game from there for full screen.'); return }
+  if (full()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return }
+  Promise.resolve(go.call(d, { navigationUI: 'hide' })).then(() => PHONE && screen.orientation?.lock?.('landscape')?.catch?.(() => {})).catch(() => tell('This browser did not allow full screen.'))
+}
+export function onFull(show) { for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => show(!!full())) }
+export function wide() { if (!PHONE || full()) return; const p = document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); p?.then?.(() => screen.orientation?.lock?.('landscape')?.catch?.(() => {})).catch(() => {}) }
 
 // a narrow picture would show only a strip of the road: open the lens upwards until enough of it is in view
 export function lens(camera) {
