@@ -34,6 +34,9 @@ export class Ride {
 
   start() {
     this.wanted = 0
+    this.asar = 0        // taunt meter, 0 .. 1
+    this.hot = false     // it was full: from now on a bump is an arrest, until it has cooled down
+    this.hotT = 0
     this.stunt = ''
     this.stuntTime = 0
     this.time = 0
@@ -52,8 +55,17 @@ export class Ride {
     this.reset(K.START, 12)
   }
 
+  // taunts, close passes and stunts fill the meter. More in it: more points for everything, angrier patrols
+  get gain() { return 1 + Math.round(this.asar * 8) / 4 }
+  tease(by) {
+    this.asar = clamp(this.asar + by, 0, 1)
+    if (this.asar >= 1 && !this.hot) { this.hot = true; this.event('full') }
+    if (this.hot && by > 0) this.hotT = 9
+  }
+
   addClosePass(dist) {
-    const base = dist < 0.5 ? 250 : 100
+    const base = Math.round((dist < 0.5 ? 250 : 100) * this.gain)
+    this.tease(dist < 0.5 ? 0.05 : 0.025)
     if (this.chainT > 0) this.mult = Math.min(5, this.mult + 1)
     else this.mult = 1
     this.chainT = 4.0
@@ -92,6 +104,7 @@ export class Ride {
     this.mult = 1
     this.chainT = 0
     this.down = true
+    this.asar *= 0.5; this.hot = false
     this.event('fall', { why, lost, hit, speed: this.r.v })
     this.r.v = 0
   }
@@ -110,14 +123,21 @@ export class Ride {
   }
 
   pursuit(event) {
-    if (event === 'ticket') this.wanted = 0
-    if (event === 'escape' || event === 'wreck') this.wanted = Math.max(0,this.wanted-1)
+    if (event === 'ticket') { this.wanted = 0; this.asar = 0; this.hot = false }
+    if (event === 'escape') this.wanted = Math.max(0,this.wanted-1)
     if (event === 'start' || event === 'more') this.wanted = Math.max(1,this.wanted)
   }
 
   step(dt) {
     const r = this.r, k = this.keys
     if (!this.done && (this.time > 0 || r.v > 0.3 || k.pedal)) this.time += dt
+
+    // the meter cools by itself; a full one stays full for nine seconds after the last tease, and patrols can arrest until it is under 70 %
+    if (!this.done) {
+      if (this.hotT > 0) this.hotT -= dt
+      else this.asar = Math.max(0, this.asar - (this.hot ? 0.035 : 0.012) * dt)
+      if (this.hot && this.asar < 0.7) { this.hot = false; this.event('cool') }
+    }
 
     // Smooth stunt poses
     const wantSup = !this.done && k.superman && r.v > 6 ? 1 : 0
@@ -142,9 +162,9 @@ export class Ride {
       }
     }
     if (!this.done && r.v > 8) {
-      if (r.superman > 0.6) this.unbanked += 45 * dt
-      if (r.stand > 0.6) this.unbanked += 55 * dt
-      if (r.wheelie > 0.6) this.unbanked += 40 * dt
+      const g = this.gain, on = r.superman > 0.6 ? 45 : r.stand > 0.6 ? 55 : r.wheelie > 0.6 ? 40 : 0
+      this.unbanked += on * g * dt
+      if (on) this.tease(0.035 * dt)
     }
 
     // Damped spring steering (21 rad/s same dir, 28 rad/s direction flip)

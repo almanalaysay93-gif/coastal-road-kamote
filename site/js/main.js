@@ -52,6 +52,8 @@ const ride = new Ride((name, data) => {
     sfx.thud(data)
     showBanner('HUMP  -' + Math.round(data*3.6) + ' km/h','#ffd166')
   }
+  if (name === 'full') { sfx.bossAlert(); navigator.vibrate?.(PHONE ? [80, 40, 80] : 0); showBanner('TAUNT METER FULL! NOW THEY CAN CATCH YOU', '#ff3b3b') }
+  if (name === 'cool') showBanner('LUMAMIG NA SILA. SAFE FROM ARREST', '#4ade80')
   if (name === 'land') shake = Math.min(1, data / 30)
   if (name === 'fall') {
     shake = 0.9; crash = { ...data, over: false, shown: 0 }; total.crashes++; if (helmetCam) man.setHelmetCam(false)
@@ -105,8 +107,8 @@ function memeStep(dt) {
 function taunt() {
   if (mode !== 'play' || ride.down || countDown > 0 || tauntT > 0) return
   tauntT = 1.4; meme(['gigil', 'paano', 'biro', 'problema', 'hoy'], { vol: 0.95, first: true })
-  const who = roadTraffic.provoke(ride), pts = { patrol: 150, boss: 300, car: 50 }[who] ?? 0
-  if (pts) { ride.unbanked += pts; ride.chainT = 4; showBanner(`${{ patrol: 'ASAR NA ANG COASTAL PATROL!', boss: 'INASAR MO SI TATAY!', car: 'ASAR!' }[who]} +${pts}`, '#ff9142') } else showBanner('WALANG NAKARINIG...', '#cfc9bd')
+  const who = roadTraffic.provoke(ride), pts = Math.round(({ patrol: 150, boss: 300, car: 50 }[who] ?? 0) * ride.gain); ride.tease(who === 'patrol' || who === 'boss' ? 0.20 : who ? 0.12 : 0.05)
+  if (ride.hot) { if (pts) { ride.unbanked += pts; ride.chainT = 4 } } else if (pts) { ride.unbanked += pts; ride.chainT = 4; showBanner(`${{ patrol: 'ASAR NA ANG COASTAL PATROL!', boss: 'INASAR MO SI TATAY!', car: 'ASAR!' }[who]} +${pts}`, '#ff9142') } else showBanner('WALANG NAKARINIG...', '#cfc9bd')
 }
 
 function input() {
@@ -258,10 +260,9 @@ function playScene(name, after) {
 
 function handleTrafficEvent(ev, data) {
   if (ev === 'bump') {
-    shake = 1; navigator.vibrate?.(PHONE ? 60 : 0); sfx.thud(9); sfx.crash(); hunt.burst(data.x, K.axisY() + 0.7, data.z, ride.r.vx, ride.r.vz, 34); meme(['aray', 'hoy'], { chance: 0.5 })
-    showBanner(data.hits === 1 ? 'BANGGA! TWO MORE AND YOU ARE CAUGHT' : 'BANGGA! ONE MORE AND YOU ARE CAUGHT', '#ff6b5a'); return
+    shake = 1; navigator.vibrate?.(PHONE ? 60 : 0); sfx.thud(9); sfx.crash(); hunt.burst(data.x, K.axisY() + 0.7, data.z, ride.r.vx, ride.r.vz, 34); meme(['aray', 'hoy', 'oops', 'tawa'], { chance: 0.35 })
+    showBanner(ride.asar > 0.7 ? 'BANGGA! METER ALMOST FULL' : 'BANGGA!', '#ff6b5a'); return
   }
-  if (ev === 'takedown') { if (!BOT && hunt.takedown(data, ride.time)) { shake = 0; ride.safe = Math.max(ride.safe, ride.time + 2); sfx.crash() } return }
   if (ev === 'honk') sfx.honk()
   else if (ev === 'nearmiss') {
     sfx.nearmiss()
@@ -272,11 +273,11 @@ function handleTrafficEvent(ev, data) {
   else if (ev === 'patrol') {
     ride.pursuit(data)
     if (data === 'start' && !BOT) { playScene('patrol', () => showBanner('COASTAL PATROL IS CHASING YOU!', '#ffd21c')); return }
-    const [txt, col] = { start: ['COASTAL PATROL BIG BIKE ON YOUR TAIL!', '#ffd21c'], more: ['ANOTHER COASTAL PATROL BIKE JOINED!', '#ffd21c'], flank: ['"ITABI MO!" STOP ON THE RED PATH, OR RUN', '#ffd21c'], huli: ['HULI KA! COASTAL PATROL GOT YOU', '#ff4d4d'], escape: ['NAKALUSOT! COASTAL PATROL DROPPED BACK', '#4ade80'], wreck: ['TAKEDOWN! +300', '#4ade80'], blockR: ['ROADBLOCK AHEAD: STAY LEFT', '#ff9142'], blockL: ['ROADBLOCK AHEAD: STAY RIGHT', '#ff9142'], blockpass: ['LUSOT SA ROADBLOCK! +200', '#4ade80'], ticket: ['TICKET: ₱500. SIGE, LARGA!', '#ffd21c'] }[data]
+    const [txt, col] = { start: ['COASTAL PATROL BIG BIKE ON YOUR TAIL!', '#ffd21c'], more: ['ANOTHER COASTAL PATROL BIKE JOINED!', '#ffd21c'], flank: ['"ITABI MO!" STOP ON THE RED PATH, OR RUN', '#ffd21c'], huli: ['HULI KA! COASTAL PATROL GOT YOU', '#ff4d4d'], escape: ['NAKALUSOT! COASTAL PATROL DROPPED BACK', '#4ade80'], blockR: ['ROADBLOCK AHEAD: STAY LEFT', '#ff9142'], blockL: ['ROADBLOCK AHEAD: STAY RIGHT', '#ff9142'], blockpass: ['LUSOT SA ROADBLOCK! +200', '#4ade80'], ticket: ['TICKET: ₱500. SIGE, LARGA!', '#ffd21c'] }[data]
     showBanner(txt, col); if (data === 'start') sfx.bossAlert()
     if (data === 'flank' && !BOT) { copLine = 1 + copLine % 4; sfx.talk('cop' + copLine, 1.0, 0, true) }                       // the loudhailer goes first
     if (data === 'ticket') { total.fines += 500; sfx.talk('cop_ticket', 1.0, 0, true) }
-    if (data === 'wreck') meme(['tawa', 'oops'], { delay: 0.25, first: true }); if (data === 'escape') meme(['gigil', 'tawa'], { chance: 0.6 })
+    if (data === 'escape') meme(['gigil', 'tawa'], { chance: 0.6 })
   }
   else if (ev === 'crash') { navigator.vibrate?.(PHONE ? [90, 40, 140] : 0); sfx.crash(); meme(['aray'], { delay: 0.75, first: true, vol: 0.9 }) }
   else if (ev === 'boss') {
@@ -332,9 +333,8 @@ function step(dt, draw = true) {
       ride.keys.pedal = ride.keys.brake = ride.keys.steer = 0
     } else {
       if (BOT) pilot(ride, roadTraffic.entities); else input()
-      if (hunt.take) { ride.keys.steer = 0; ride.keys.pedal = 1; ride.keys.brake = 0 }     // the bike holds its lane while the camera is away
-      ride.update(dt * hunt.pace)
-      roadTraffic.update(dt * hunt.pace, ride, handleTrafficEvent)
+      ride.update(dt)
+      roadTraffic.update(dt, ride, handleTrafficEvent)
     }
   } else if (mode === 'menu') {
     look.tx = Math.sin(performance.now() / 6000) * 0.45
@@ -343,11 +343,11 @@ function step(dt, draw = true) {
   memeStep(dt)
   if (mode === 'cut') cut.step(dt)                    // the scene has the camera; its last step gives the mode back
   if (mode === 'cut') camera.getWorldDirection(ahead).setY(0).normalize()
-  else if (!ride.down) { mouse(dt); hunt.act(r, mode === 'play' ? roadTraffic.cops.filter((c) => c.state !== 'off' && c.state !== 'wreck').sort((x, y) => Math.abs(x.gap) - Math.abs(y.gap))[0] : null, dt); man.pose(r, ride.keys.brake, dt); follow(dt); if (hunt.step(dt, dt * hunt.pace)) snap = true; ahead.set(Math.sin(dir + look.yaw), 0, -Math.cos(dir + look.yaw)) }
+  else if (!ride.down) { mouse(dt); hunt.act(r, mode === 'play' ? roadTraffic.cops.filter((c) => c.state !== 'off').sort((x, y) => Math.abs(x.gap) - Math.abs(y.gap))[0] : null, dt); man.pose(r, ride.keys.brake, dt); follow(dt); hunt.step(dt); ahead.set(Math.sin(dir + look.yaw), 0, -Math.cos(dir + look.yaw)) }
   else camera.getWorldDirection(ahead).setY(0).normalize()
   sun.follow(camera.position, ahead); sun.lamps(man.g, mode === 'cut' ? K.locate(man.g.position.x, man.g.position.z).s : r.s, ride.down, mode === 'cut' ? camera : null)
   coastal.update(dt, camera, mode === 'cut' ? cut.s0 : r.s)
-  const pursuing = roadTraffic.cops.filter(c => c.state !== 'off' && c.state !== 'drop' && c.state !== 'wreck')
+  const pursuing = roadTraffic.cops.filter(c => c.state !== 'off' && c.state !== 'drop')
   const cop = pursuing.sort((a, b) => Math.abs(a.gap) - Math.abs(b.gap))[0]
   sfx.update(r, mode === 'play' && !ride.down, roadTraffic.boss.distBehind, roadTraffic.boss.active, cop ? Math.abs(cop.gap) : 1e9, cop?.state === 'flank' || cop?.state === 'ram', !!ride.keys.pedal && !ride.keys.brake)
   sfx.updateMusic(mode, ride.down, cutName, roadTraffic.boss.active)
@@ -368,7 +368,8 @@ function step(dt, draw = true) {
   $('#stunt').textContent = st
   $('#cops').style.display = cop ? 'block' : 'none'
   if (cop) $('#cops').textContent = `COASTAL PATROL x${pursuing.length}  ${cop.t < r.t ? '◀' : '▶'} ${Math.abs(cop.gap) < 3 ? 'ALONGSIDE' : Math.round(-cop.gap) + ' m behind'}`
-  $('#cops').dataset.hits = roadTraffic.hits
+  const full = Math.round(ride.asar * 100), box = $('#asar'); box.setAttribute('aria-valuenow', full); box.classList.toggle('hot', ride.hot); box.classList.toggle('angry', !ride.hot && full >= 60)
+  $('#asarBar').style.transform = `scaleX(${ride.asar})`; $('#asarX').textContent = ride.hot ? 'HULI MODE' : `x${ride.gain}`
   if (roadTraffic.boss.active) {
     const lat = roadTraffic.boss.t - r.t
     const arrow = lat < -0.6 ? '↙' : lat > 0.6 ? '↘' : '▼'

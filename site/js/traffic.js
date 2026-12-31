@@ -179,13 +179,13 @@ export function traffic(scene) {
   scene.add(tatayMesh)
   const boss = { active: false, s: 0, t: 0, v: 26, distBehind: 140, mesh: tatayMesh }
 
-  // Coastal Patrol: up to six patrol bikes, one after the other. They catch up, come alongside, then cut in. gap: metres ahead of the player (negative = behind)
+  // Coastal Patrol: up to six patrol bikes, one after the other. They catch up, come alongside and bump the player again and again. An arrest needs a full taunt meter (ride.hot). gap: metres ahead of the player (negative = behind)
   let halt = 0, pardon = 0                                   // seconds the player stands at the side, and the time until which a paid ticket protects
-  let hits = 0, hitAt = 0                                      // side-swipes taken: the third one is the arrest, one is forgiven after 8 to 11 s
+  let bumps = 0
   const block = { e: { kind: 'checkpoint', mesh: makeBlock(), s: 0, t: 99, v: 0, hw: 1.9, hl: 1.1, phase: 2 }, on: false, next: 45 }; scene.add(block.e.mesh); entities.push(block.e)
   let rest = 0                                               // no new attack before this time
   // from: second of the ride, stars: wanted level from which this one joins
-  const cops = [[22, 0], [36, 0], [52, 0], [70, 1], [60, 3], [80, 4]].map(([from, stars], i) => { const mesh = makeCop(); scene.add(mesh); return { mesh, from, stars, roll: 0, spin: 0, turn: 0, side: i % 2 ? -1 : 1, state: 'off', gap: -90, t: 0, v: 0, clock: 0 } })
+  const cops = [[22, 0], [36, 0], [52, 0], [70, 1], [60, 3], [80, 4]].map(([from, stars], i) => { const mesh = makeCop(); scene.add(mesh); return { mesh, from, stars, side: i % 2 ? -1 : 1, state: 'off', gap: -90, t: 0, v: 0, clock: 0 } })
   const delta = (a, b) => { const d = K.wrapS(a - b); return d > K.LEN / 2 ? d - K.LEN : d }
   const free = (e, lane, r, back, front) => {
     const t = lanes[lane]; if (t === undefined || t * e.dir < 0) return false          // nobody overtakes on the side of the others
@@ -224,44 +224,44 @@ export function traffic(scene) {
   const chase = (c, i, ride, dt, onEvent) => {
     const r = ride.r, say = (n) => onEvent('patrol', n)
     if (c.state === 'off') { if (ride.time < c.from || ride.wanted < c.stars || ride.down) return; c.state = 'chase'; c.gap = -85; c.t = r.t; c.v = r.v + 6; c.clock = 0; c.mesh.visible = true; say(i ? 'more' : 'start') }
-    if (c.state === 'wreck') {                                                      // on its side, spinning, sparks; then a new one takes the place far behind
-      c.clock += dt; c.v = Math.max(0, c.v - 10 * dt); c.gap = Math.max(-400, c.gap + (c.v - r.v) * dt); c.spin *= Math.exp(-1.5 * dt); c.turn += c.spin * dt; c.roll += (c.side * 1.42 - c.roll) * (1 - Math.exp(-5 * dt)); c.t = K.clamp(c.t + c.side * 1.6 * Math.exp(-2 * c.clock) * dt, -7, 7)
-      const p = K.at(K.wrapS(r.s + c.gap), c.t); c.mesh.position.set(p.x, p.y + 0.10 * Math.abs(Math.sin(c.roll)) + Math.max(0, 1.5 * c.clock - 4.9 * c.clock * c.clock), p.z); c.mesh.rotation.set(0, -p.h + c.turn, -c.roll, 'YXZ'); c.mesh.userData.order(false, ride.time, dt)
-      if (c.clock > 3.2) { c.state = 'drop'; c.clock = 0; c.gap = -100; c.v = 20; c.roll = c.turn = c.lean = 0 }
-      return
-    }
-    const W = ride.wanted ?? 0, two = W >= 3 ? 2 : 1                                // stars: 3 and more = two attack at once, from both sides
-    c.clock += dt; const others = cops.filter((o) => o !== c && (o.state === 'flank' || o.state === 'ram')), busy = others.length >= two, calm = !ride.down && ride.time > ride.safe + 1.5
+    const W = Math.min(5, Math.round((ride.asar ?? 0) * 4 + (ride.wanted ?? 0) * 0.3 + (ride.hot ? 1 : 0)))      // how angry: mostly the taunt meter, a little the stars
+    c.clock += dt; const others = cops.filter((o) => o !== c && (o.state === 'flank' || o.state === 'ram')), busy = others.length >= (W >= 2 ? 2 : 1), calm = !ride.down && ride.time > ride.safe + 1.2
     const obeys = Math.abs(r.t) > 5.2 && r.v < 9                                   // the player pulls over: nobody rams, they stop behind
-    let goal = -7 - i * 5, tt = r.t + c.side * 1.5
-    if (c.state === 'chase' && c.gap > -26 && c.clock > (W >= 3 ? 0.7 : 1.5) && ride.time > rest && !busy && calm) { c.state = 'flank'; c.clock = 0; c.side = others.length ? -others[0].side : r.t > 3.4 ? -1 : r.t < -3.4 ? 1 : c.side; c.smart = Math.random() < 0.55 + 0.07 * W; say('flank') }
+    let goal = -4.5 - i * 3.2, tt = r.t + c.side * 1.5
+    const ahead = (t, far) => entities.some((o) => { const d = delta(o.s, r.s + c.gap); return d > -3 && d < far && Math.abs(o.t - t) < o.hw + 0.55 })      // a car where they want to ride
+    if (c.state === 'chase' && c.gap > -30 && c.clock > 0.5 && ride.time > rest && !busy && calm) { c.state = 'flank'; c.clock = 0; c.side = others.length ? -others[0].side : r.t > 4.6 ? -1 : r.t < -4.6 ? 1 : c.side; say('flank') }
     if (obeys && (c.state === 'flank' || c.state === 'ram')) { c.state = 'flank'; goal = -3.5; tt = r.t; if (c.clock > 7) { c.state = 'chase'; c.clock = 0 } }
-    else if (c.state === 'flank' && c.smart && entities.some((o) => { const d = delta(o.s, r.s + c.gap); return d > -1 && d < 24 && Math.abs(o.t - (r.t + c.side * 2)) < o.hw + 0.6 })) { goal = -4.5; tt = r.t; c.clock = Math.min(c.clock, 0.4) }      // a car is in the way: a clever one waits behind, the others can be led into it
-    else if (c.state === 'flank') { goal = 0.9; tt = r.t + c.side * 2.0; if (Math.abs(c.gap - goal) < 0.8 && c.clock > 1.3 - 0.14 * W) { c.state = 'ram'; c.clock = 0 } else if (c.clock > 9) { c.state = 'drop'; c.clock = 0; say('escape') } }
-    if (c.state === 'ram') { goal = 0.7; tt = r.t; if (c.clock > 1.5 + 0.15 * W) { c.state = 'drop'; c.clock = 0; say('escape') } }
-    if (c.state === 'drop') { rest = Math.max(rest, ride.time + [2.4, 2.0, 1.6, 1.0, 0.6, 0.3][W] - Math.max(0, c.clock)); goal = -34 - i * 4; if (c.clock > 5 - 0.6 * W) { c.state = 'chase'; c.clock = 0 } }
+    else if (c.state === 'flank') {
+      if (ahead(r.t + c.side * 1.9, 20)) { if (!ahead(r.t - c.side * 1.9, 20) && c.gap < -2.5) c.side = -c.side; else { goal = -4.5; tt = r.t } c.clock = Math.min(c.clock, 0.2) }      // blocked: other side, or straight behind until there is room
+      else { goal = 0.7; tt = r.t + c.side * 1.8; if (Math.abs(c.gap - goal) < 1.0 && c.clock > 0.55 - 0.07 * W) { c.state = 'ram'; c.clock = 0 } }
+      if (c.clock > 10) { c.state = 'chase'; c.clock = 0 }
+    }
+    if (c.state === 'ram') { goal = 0.6; tt = r.t; if (c.clock > 1.8 || ahead(c.t, 9)) { c.state = 'flank'; c.clock = 0 } }
+    if (c.state === 'drop') { goal = -34 - i * 4; if (c.clock > 4 - 0.5 * W) { c.state = 'chase'; c.clock = 0 } }
 
-    // in line they keep clear of cars; alongside they only look at the player, so they can be led into a car
-    let limit = 1e9, hit = false; const s = r.s + c.gap
+    // they never ride into a car: around it in line, behind it alongside
+    let limit = 1e9; const s = r.s + c.gap
     for (const o of entities) {
       const d = delta(o.s, s), lat = Math.abs(o.t - c.t); if (d < -5 || d > 26) continue
-      if (Math.abs(d) < o.hl + 0.8 && lat < o.hw + 0.25 && (c.state === 'flank' || c.state === 'ram')) hit = o      // only an attack can end in a car
       if (c.state !== 'ram' && c.state !== 'flank' && Math.abs(o.t - tt) < o.hw + 0.75) tt = o.t + (c.t >= o.t ? 1 : -1) * (o.hw + 0.95)
-      if (c.state !== 'ram' && d > 0 && lat < o.hw + 0.4) limit = Math.min(limit, Math.max(4, o.v + Math.max(0, d - o.hl - 2) * 0.9))
+      if (Math.abs(d) < o.hl + 1.0 && lat < o.hw + 0.55) { c.t += (c.t >= o.t ? 1 : -1) * Math.min(o.hw + 0.55 - lat, 5 * dt); tt = c.t }      // squeezed out sideways, never through it
+      if (d > 0 && lat < o.hw + 0.4) limit = Math.min(limit, Math.max(3, o.v + Math.max(0, d - o.hl - 2) * 0.9))
     }
     tt = K.clamp(tt, -7.0, 7.0)
-    const top = Math.max(37.5 + W * 1.1, W >= 4 ? r.v + 1.2 : 0), pace = Math.min(c.gap < -22 ? top + 6 : top, limit, Math.max(4, r.v + K.clamp((goal - c.gap) * 1.2, -10, 8 + W)))     // 135 km/h alongside without stars, 155 with five; more to catch up. Superman gets away up to three stars
+    const dash = r.superman > 0.5                                                        // the way out: flat out in the Superman pose on a free road the player is a little faster, the angrier they are the less
+    const top = dash ? 39.5 + W * 0.8 : Math.max(38, r.v + 3), pace = Math.min(c.gap < -18 ? top + 6 : top, limit, Math.max(4, r.v + K.clamp((goal - c.gap) * 1.6, -10, 9 + W)))
     c.v += (pace - c.v) * Math.min(1, 3.5 * dt); c.gap = Math.max(-110, c.gap + (c.v - r.v) * dt)
     if (c.state === 'chase' && !ride.down && c.gap < -105 && c.clock > 2) {
       c.state='drop'; c.clock=-4; say('escape')
     }
     const vt = K.clamp((tt - c.t) * 3.2, -1, 1) * (c.state === 'ram' ? 4.6 + 0.3 * W : 3.6); c.t += vt * dt; c.lean = (c.lean ?? 0) + (vt * 0.13 - (c.lean ?? 0)) * Math.min(1, 7 * dt)
-    if (hit && !ride.down && c.gap > -40) { c.state = 'wreck'; c.clock = 0; c.gap = Math.min(c.gap, delta(hit.s, r.s) - hit.hl - 1.3); c.v = Math.min(c.v, Math.max(0, hit.v) * 0.75); c.side = Math.sign(c.t - r.t) || 1; c.spin = c.side * -5; c.turn = 0; c.roll = 0; ride.unbanked += 300; ride.chainT = 4; say('wreck'); onEvent('takedown', c); return }
-    if (hits > 0 && ride.time - hitAt > (W < 4 ? 8 : 11)) { hits--; hitAt = ride.time }
-    if (c.state !== 'drop' && c.clock > 0 && calm && !obeys && !ride.down && Math.abs(c.gap) < 1.9 && Math.abs(c.t - r.t) < 0.78 && r.y < K.axisY(r.s) + 0.7) {
-      const away = Math.sign(r.t - c.t) || 1; hits++; hitAt = ride.time
-      if (hits >= 3) { hits = 0; c.state = 'drop'; c.clock = 0; ride.fall('patrol', { v: c.v, side: away }); onEvent('crash', 'patrol'); c.gap = -25; say('huli') }
-      else { ride.shove = away * 7.5; r.v *= 0.90; c.state = 'chase'; c.clock = -0.9; c.t -= away * 0.35; c.side = -away; onEvent('bump', { hits, x: (r.x + c.mesh.position.x) / 2, z: (r.z + c.mesh.position.z) / 2, c }) }
+    if (c.state !== 'drop' && ride.time > rest && calm && !obeys && Math.abs(c.gap) < 1.9 && Math.abs(c.t - r.t) < 0.78 && r.y < K.axisY(r.s) + 0.7) {
+      const away = Math.sign(r.t - c.t) || 1
+      if (ride.hot) { c.state = 'drop'; c.clock = 0; ride.fall('patrol', { v: c.v, side: away }); onEvent('crash', 'patrol'); c.gap = -25; say('huli') }
+      else {                                                                             // a shove, and he stays at the side for the next one
+        ride.shove = away * (5.2 + 0.5 * W); r.v *= 0.95 - 0.01 * W; c.state = 'flank'; c.clock = -0.4; c.t -= away * 0.35; c.side = -away; rest = ride.time + [1.9, 1.7, 1.5, 1.3, 1.1, 0.9][W]; bumps++
+        onEvent('bump', { x: (r.x + c.mesh.position.x) / 2, z: (r.z + c.mesh.position.z) / 2 })
+      }
     }
     const p = K.at(K.wrapS(r.s + c.gap), c.t), u = c.mesh.userData
     c.mesh.position.set(p.x, p.y, p.z); c.mesh.rotation.set(0, -p.h - vt * 0.03, -c.lean, 'YXZ'); for (const w of u.wheels) w.rotation.x -= c.v * dt / 0.315; u.flash(ride.time + i * 0.17); u.order(c.state === 'flank', ride.time, dt, c.state === 'ram' && c.gap > -2.5 ? Math.sign(r.t - c.t) : 0, c.gap > -9 && c.state !== 'drop' ? Math.sign(r.t - c.t) : 0)
@@ -272,11 +272,11 @@ export function traffic(scene) {
 
   return {
     boss, entities, cops, block,
-    get hits() { return hits },
+    get bumps() { return bumps },
     reset() {
       boss.active = false; boss.mesh.visible = false; boss.distBehind = 140
       nearCooldown.clear()
-      rest = halt = pardon = hits = 0; block.on = false; block.next = 45; block.e.t = 99; block.e.mesh.visible = false
+      rest = halt = pardon = bumps = 0; block.on = false; block.next = 45; block.e.t = 99; block.e.mesh.visible = false
       for (const c of cops) { c.state = 'off'; c.mesh.visible = false; c.gap = -90 }
     },
     // a taunt: whoever chases comes at once. Gives back who heard it
@@ -288,9 +288,9 @@ export function traffic(scene) {
     },
     // room to get going again after a crash
     clear(ride) {
-      hits = 0; if (block.on && delta(block.e.s, ride.r.s) < 90) { block.on = false; block.e.t = 99; block.e.mesh.visible = false }
+      if (block.on && delta(block.e.s, ride.r.s) < 90) { block.on = false; block.e.t = 99; block.e.mesh.visible = false }
       for (const e of entities) if (e.drives) { e.stun = 0; const d = delta(e.s, ride.r.s); if (d > -22 && d < 45 && e.t > -2.6) e.s = K.wrapS(ride.r.s + (d > 0 ? 1 : -1) * 700) }
-      for (const c of cops) if (c.state !== 'off') { c.gap = Math.min(c.gap, -40); c.state = 'chase'; c.clock = 0; c.roll = c.turn = 0 }
+      for (const c of cops) if (c.state !== 'off') { c.gap = Math.min(c.gap, -40); c.state = 'chase'; c.clock = 0 }
     },
     update(dt, ride, onEvent) {
       const r = ride.r
@@ -356,7 +356,7 @@ export function traffic(scene) {
       if (!ride.done) cops.forEach((c, i) => chase(c, i, ride, dt, onEvent))
       // stopped on the red path with a patrol close by: a ticket, and they leave the player alone for a while
       halt = !ride.down && r.v < 2.5 && Math.abs(r.t) > 5.7 && ride.time > pardon && cops.some((c) => c.state !== 'off' && c.state !== 'drop' && c.gap > -30) ? halt + dt : 0
-      if (halt > 0.8) { halt = 0; pardon = ride.time + 18; rest = pardon; hits = 0; for (const c of cops) if (c.state !== 'off') { c.state = 'drop'; c.clock = -12 } onEvent('patrol', 'ticket') }
+      if (halt > 0.8) { halt = 0; pardon = ride.time + 18; rest = pardon; for (const c of cops) if (c.state !== 'off') { c.state = 'drop'; c.clock = -12 } onEvent('patrol', 'ticket') }
 
       if (!ride.done && !ride.down && ride.time >= bossStart) {
         if (!boss.active) {
