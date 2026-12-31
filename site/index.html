@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#11161d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Coastal Road Kamote</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="assets/coastal-mark.svg">
 <link rel="modulepreload" href="vendor/three.module.js"><link rel="modulepreload" href="vendor/three.core.js">
 <style>
   html,body{margin:0;height:100%;background:#11161d;color:#f4efe6;font:600 17px/1.4 system-ui,sans-serif;overflow:hidden}
@@ -90,16 +91,48 @@
   #combined{color:#ffd166}
   #crash{align-items:safe center}
   @media(max-width:540px){#card{column-gap:10px;font-size:13px}#card li{gap:5px}#card .sum{font-size:15px}#fig{height:190px}}
+
+  /* phones */
+  #touch,#touchHow,#opts,#turn{display:none}
+  #opts button{background:#0006;color:#f4efe6;border:2px solid #ffffff55;padding:9px 16px;font-size:16px} #opts button[aria-pressed="true"]{border-color:#ffd166;color:#ffd166}
+  body.touch{--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right));--b:max(14px,env(safe-area-inset-bottom));--t:max(10px,env(safe-area-inset-top));touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:#0000;overscroll-behavior:none}
+  body.touch canvas{touch-action:none}
+  body.touch.play:not(.cut):not(.fracture) #touch{display:block;position:fixed;inset:0;pointer-events:none}
+  #steer{position:absolute;left:0;bottom:0;width:46%;height:62%;pointer-events:auto;touch-action:none}
+  #stick{position:absolute;left:calc(var(--l) + 10px);bottom:calc(var(--b) + 8px);width:150px;height:74px;border-radius:40px;background:#0b0e1366;border:2px solid #ffffff4d;display:grid;place-items:center} #stick::before,#stick::after{position:absolute;top:50%;translate:0 -50%;font-size:20px;color:#ffffffa6} #stick::before{content:"\25C0";left:12px} #stick::after{content:"\25B6";right:12px} #stick.on{border-color:#ffd166}
+  #knob{width:56px;height:56px;border-radius:50%;background:#ffd166e6;box-shadow:0 2px 8px #0008;z-index:1}
+  #touch button{position:absolute;pointer-events:auto;touch-action:none;padding:0;border-radius:50%;border:2px solid #ffffff59;background:#0b0e1380;color:#fff;font:700 13px/1.1 system-ui;text-shadow:0 1px 3px #000;width:70px;height:70px} #touch button.on{background:#ffd166;color:#11161d;text-shadow:none;border-color:#ffd166}
+  #touch .brake{right:calc(var(--r) + 84px);bottom:var(--b);width:78px;height:78px;border-color:#ff6b5a} #touch .super{right:var(--r);bottom:calc(var(--b) + 62px);width:78px;height:78px;border-color:#4ade80} #touch .wheelie{right:calc(var(--r) + 92px);bottom:calc(var(--b) + 88px)} #touch .stand{right:calc(var(--r) + 4px);bottom:calc(var(--b) + 150px);width:62px;height:62px}
+  #touch .small{width:56px;height:40px;border-radius:20px;font-size:12px} #touch .bank{right:calc(var(--r) + 172px);bottom:var(--b);width:64px;height:48px;border-radius:24px;border-color:#4ade80} #touch .taunt{right:calc(var(--r) + 172px);bottom:calc(var(--b) + 58px);width:64px;height:48px;border-radius:24px;border-color:#ff9142} #touch .back{left:var(--l);top:calc(var(--t) + 62px)} #touch .pause{left:calc(var(--l) + 64px);top:calc(var(--t) + 62px)}
+  body.touch #cops{left:var(--l);top:var(--t);font-size:13px;padding:5px 9px} body.touch #hud i{left:var(--l);top:calc(var(--t) + 34px);bottom:auto;font-size:14px} body.touch #wanted{right:var(--r);top:var(--t)} body.touch #hud b{right:var(--r);top:calc(var(--t) + 26px);bottom:auto;font-size:26px} body.touch #stunt{right:var(--r);top:calc(var(--t) + 62px);font-size:13px}
+  body.touch #boss{top:var(--t);font-size:14px;padding:5px 10px} body.touch #hud #banner{top:19%;font-size:clamp(15px,3.4vmin,22px);white-space:normal;width:min(74vw,560px)} body.touch #meme{top:34%;font-size:clamp(22px,6vmin,40px);width:90vw} body.touch #chain{bottom:calc(var(--b) + 2px);min-width:130px} body.touch #chainVal{font-size:16px}
+  body.touch #cutLine{font-size:clamp(15px,4.4vmin,24px);white-space:normal;width:88vw;text-align:center} body.touch #cutSkip{font-size:0;right:var(--r)} body.touch #cutSkip::after{content:"Tap to skip";font-size:14px}
+  body.touch #cutCard b{font-size:min(17vh,17vw)} body.touch #cutCard.patrol b{font-size:min(9vh,9.5vw)} body.touch #cutCard span{font-size:min(5vh,4.6vw)}
+  body.touch #menu{overflow-y:auto;pointer-events:auto;touch-action:pan-y;align-content:start;gap:12px;padding:calc(var(--t) + 8px) calc(var(--r) + 6px) 96px calc(var(--l) + 6px);background:#0b0e13cc} body.touch #menu h1{font-size:clamp(28px,8vmin,44px)} body.touch #menu p{font-size:15px}
+  body.touch #keys,body.touch #keysTitle{display:none} body.touch #touchHow{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0;font-size:14px} #touchHow dt{color:#ffd166;font-weight:700} #touchHow dd{margin:0;font-weight:500} body.touch #opts{display:flex;gap:10px} body.touch #rules{font-size:14px;gap:6px} body.touch #how{gap:14px 34px}
+  body.touch #go{position:fixed;left:calc(var(--l) + 6px);right:calc(var(--r) + 6px);bottom:var(--b);font-size:20px;z-index:2} body.touch.play #go,body.touch.crash #go{display:none}
+  body.touch #crash{touch-action:pan-y;padding:calc(var(--t) + 4px) var(--r) 84px var(--l);-webkit-overflow-scrolling:touch} body.touch #card{font-size:14px} body.touch #card footer{gap:10px} body.touch #up{position:fixed;left:calc(var(--l) + 6px);right:calc(var(--r) + 6px);bottom:var(--b);z-index:2}
+  body.touch #menu{grid-auto-rows:max-content} body.touch #menu h1,body.touch #text{order:-3} body.touch #time{order:-2} body.touch #opts{order:-1} body.touch #turn{order:-1} body.touch.touch:not(.play):not(.crash) #meme{opacity:0}
+  body.touch #go,body.touch #up{box-shadow:0 0 0 14px #0b0e13f2,0 40px 0 14px #0b0e13f2;outline:none}
+  @media (orientation:portrait){ body.touch #turn{display:block;color:#ffd166;font-size:14px} body.touch #hud #banner{top:19%;width:90vw} body.touch #cops{top:calc(var(--t) + 112px)} body.touch #boss{top:calc(var(--t) + 144px)} body.touch #steer{height:44%} #touch .bank{right:calc(var(--r) + 4px);bottom:calc(var(--b) + 222px)} #touch .taunt{right:calc(var(--r) + 80px);bottom:calc(var(--b) + 172px)} body.touch #chain{bottom:calc(var(--b) + 285px)} }
+  @media (orientation:landscape) and (max-height:480px){ body.touch #how{grid-template-columns:1fr 1.3fr} body.touch #fig{height:230px} body.touch #card{grid-template-columns:auto 1fr 1fr;gap:4px 22px} body.touch #card .bike{grid-column:auto} body.touch #card li{padding-bottom:2px} }
 </style>
+<link rel="stylesheet" href="icons.css">
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="hud"><div id="siren"></div><i></i><b></b><div id="wanted" role="meter" aria-label="Wanted level" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"></div><div id="stunt"></div><div id="mirror"></div><div id="boss"></div><div id="cops"></div><div id="banner"></div><div id="chain"><div id="chainVal"></div><div id="chainTrack"><div id="chainBar"></div></div></div></div>
+<div id="touch"><div id="steer"><div id="stick"><div id="knob"></div></div></div>
+  <button type="button" class="brake" data-key="KeyS">Brake</button><button type="button" class="super" data-key="KeyE">Superman</button><button type="button" class="wheelie" data-key="Space">Wheelie</button><button type="button" class="stand" data-key="KeyQ">Stand</button>
+  <button type="button" class="bank" data-act="bank">Bank</button><button type="button" class="taunt" data-act="taunt">Taunt</button><button type="button" class="small back" data-key="KeyV">Back</button><button type="button" class="small pause" data-act="pause" aria-label="Pause">II</button>
+</div>
 <div id="menu">
   <h1>Coastal Road Kamote</h1>
   <p id="text">Weave through Davao traffic, bank your points, and stay ahead of Coastal Patrol and Tatay D.</p>
   <div id="how">
-    <section><h2>Controls</h2><dl id="keys">
+    <section><h2>Controls</h2><dl id="touchHow">
+      <dt>Left thumb</dt><dd>Drag left or right to steer</dd><dt>Gas</dt><dd>Opens by itself</dd><dt>Brake</dt><dd>Hold to slow down or pull over</dd><dt>Wheelie</dt><dd>Hold for a wheelie, tap to hop</dd><dt>Superman</dt><dd>Hold for 16% more top speed</dd><dt>Bank</dt><dd>Keep the points you have</dd><dt>Taunt</dt><dd>Points, but they come for you</dd><dt>Back</dt><dd>Hold to look behind you</dd>
+    </dl><dl id="keys">
       <dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>Throttle, brake</dd>
       <dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>Steer left, right</dd>
       <dt><kbd>Space</kbd></dt><dd>Hold for a wheelie, tap to hop</dd>
@@ -121,6 +154,8 @@
       <li><b>Tatay D comes at 2:50.</b> Nobody gets away. Bank before he reaches you.</li>
     </ul></section>
   </div>
+  <p id="turn">Turn your phone sideways for a wider view.</p>
+  <div id="opts"><button type="button" id="music" aria-pressed="true">Music</button><button type="button" id="memes" aria-pressed="true">Memes</button></div>
   <div id="time" role="group" aria-label="Time of day"><button type="button" value="day" aria-pressed="true">Day</button><button type="button" value="night" aria-pressed="false">Night</button></div>
   <button id="go" disabled>Loading</button>
 </div>

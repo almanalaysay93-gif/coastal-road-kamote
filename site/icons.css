@@ -1,0 +1,44 @@
+/* Five columns of 32-unit vector artwork. Current color follows each control state. */
+#go,#up{--pos:0% 0%}
+#hud b{--pos:25% 0%}
+#hud i{--pos:50% 0%}
+#time [value=day]{--pos:75% 0%}
+#time [value=night]{--pos:100% 0%}
+#touch .bank,#chainVal{--pos:0% 33.333333333333336%}
+#touch .taunt,#memes{--pos:25% 33.333333333333336%}
+#touch .brake{--pos:50% 33.333333333333336%}
+#touch .super{--pos:75% 33.333333333333336%}
+#touch .stand{--pos:100% 33.333333333333336%}
+#touch .wheelie{--pos:0% 66.66666666666667%}
+#touch .back{--pos:25% 66.66666666666667%}
+#touch .pause{--pos:50% 66.66666666666667%}
+#music{--pos:75% 66.66666666666667%}
+#boss,#cops{--pos:100% 66.66666666666667%}
+#parts+.sum span{--pos:0% 100%}
+#card .bike .sum:nth-of-type(2) span{--pos:25% 100%}
+#card .bike h2{--pos:50% 100%}
+#how section:first-child h2{--pos:75% 100%}
+#how section:nth-child(2) h2{--pos:100% 100%}
+#card section:not(.bike) h2{--pos:0% 0%}
+:where(#go,#up,#time button,#opts button,#touch button,#how h2,#card h2,#parts+.sum span,#card .bike .sum:nth-of-type(2) span,#hud b,#hud i,#chainVal,#boss,#cops)::before{
+ content:"";display:inline-block;width:1.23em;height:1.23em;margin-right:.37em;vertical-align:-.24em;
+ background:var(--ink,currentColor);mask:url(assets/coastal-icons.svg) var(--pos) / 500% 400% no-repeat;pointer-events:none
+}
+#go:disabled::before{display:none}
+#hud b,#hud i,#how h2,#card .bike .sum span{--ink:#ffd166}
+#hud b::before,#hud i::before{filter:drop-shadow(0 2px 2px #0008);margin-right:.24em}
+#hud b::before{width:1em;height:1em;vertical-align:-.07em}
+#touch button::before{display:block;margin:0 auto 3px;width:28px;height:28px}
+#touch button.small::before{width:21px;height:21px;margin-bottom:0}
+#touch button.pause::before{width:24px;height:24px;margin:auto}
+#touch button.pause{font-size:0}
+#touch button.super::before{width:32px;height:32px}
+#touch button:not(.on).brake{--ink:#ff806d}
+#touch button:not(.on):is(.super,.bank){--ink:#74f5a6}
+#touch button:not(.on):is(.wheelie,.stand,.taunt){--ink:#ffd166}
+#touch button{background:linear-gradient(155deg,#293642dc,#0b1018e0);box-shadow:inset 0 1px #ffffff33,0 2px 6px #0005}
+#touch button.super{font-size:11px}
+#menu h1::before{content:"";display:inline-block;background:url(assets/coastal-mark.svg) center/contain no-repeat;width:1em;height:1em;vertical-align:-.13em;margin-right:.22em}
+@media(max-width:580px){#menu h1::before{display:none}}
+#touch button.bank::before,#touch button.taunt::before{width:23px;height:23px;margin-bottom:1px}
+#touch button.back::before{width:17px;height:17px}

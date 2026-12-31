@@ -2,7 +2,8 @@ import { coastalDetails } from './coastal.js'
 // THE WORLD: Davao Coastal Road (15.4 m, 4 lanes, red paths, white railings), Bucana Bridge, barangay houses, skyline, Mount Apo, the gulf, and the hero on his underbone.
 import * as THREE from 'three'
 import * as K from './route.js'
-import { MODEL, Figure, part } from './models.js'
+import { MODEL, Figure, part, sleeper } from './models.js'
+import { PHONE } from './touch.js'
 import { uNight, headlights, streetGlow, lit } from './night.js'
 
 export const SUN = new THREE.Vector3(0.70, 0.50, 0.52).normalize() // over the gulf, ahead and to the right on most of the ride
@@ -94,6 +95,7 @@ const surface = (m, code) => {
 }
 
 export function ground(scene) {
+  const before = new Set(scene.children)
   // Shimmering Davao Gulf water plane at Y = 0 (4-layer Gerstner-style wave normals)
   const oceanTime = { value: 0 }
   const oceanMat = new THREE.MeshStandardMaterial({ color: 0x14566b, roughness: 0.16, metalness: 0.0, envMapIntensity: 1.15, name: 'Sea' })
@@ -296,7 +298,7 @@ export function ground(scene) {
   }
 
   // Everything that stands in rows: instances in pieces of the road, so that only the pieces in view are drawn
-  const chunks = [], CH = 600
+  const chunks = [], CH = 300
   const dummy = new THREE.Object3D(), tint = new THREE.Color()
   let seed = 91
   const rr = () => { seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 0x9e3779b9 | 0; return (seed >>> 0) / 4294967296 }
@@ -309,7 +311,7 @@ export function ground(scene) {
         lists.forEach((list, i) => {
           if (!list.length) return
           for (const src of meshes) {
-            const m = new THREE.InstancedMesh(src.geometry, src.material, list.length); m.castShadow = shadow; m.receiveShadow = true
+            const m = new THREE.InstancedMesh(src.geometry, src.material, list.length); m.castShadow = shadow && !PHONE; m.receiveShadow = true
             list.forEach(([mat, c], k) => { m.setMatrixAt(k, mat); m.setColorAt(k, tint.set(c)) }); m.computeBoundingSphere(); scene.add(m); chunks.push({ m, s: (i + 0.5) * CH, reach })
           }
         })
@@ -326,7 +328,7 @@ export function ground(scene) {
   // the barangay below the road: rusty iron, hollow blocks, bare concrete, trees in the gaps
   const house = Array.from({ length: 8 }, (_, i) => rows(kit(`House${i}`), 1500)), PICK = [0, 0, 2, 2, 4, 5, 5, 7, 7, 0, 3, 4, 1, 6]
   const SIZE = [9, 11, 11, 9.5, 8, 12.5, 8, 7]
-  const tree = [rows(kit('Trunk'), 700, false), rows(kit('Crown'), 1300)]
+  const tree = [rows(kit('Trunk'), 420, false), rows(kit('Crown'), 1300)]
   // Ground existing local tree assets in the rotunda planting bed.
   for(let i=0;i<9;i++){
     const a=i*2.39996, d=7+8*(i%3)/2
@@ -354,26 +356,18 @@ export function ground(scene) {
   // Instanced WHITE slatted coastal railings on BOTH outer edges of the entire 7.33km highway
   const railStep = 3.0, railPerSide = Math.floor(K.LEN / railStep)
   const railPostMat = new THREE.MeshStandardMaterial({ color: 0xe8eae8, roughness: 0.65 })
-  const railPosts = new THREE.InstancedMesh(new THREE.BoxGeometry(0.24, 1.12, 0.26), railPostMat, railPerSide * 2)
-  const railBars = new THREE.InstancedMesh(new THREE.BoxGeometry(0.13, 0.20, railStep + 0.05), railPostMat, railPerSide * 6)
-  let pi = 0, bi = 0
+  const solo = (w, h, d) => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), railPostMat)); return g }
+  const posts = rows(solo(0.24, 1.12, 0.26), 1500), bars = rows(solo(0.13, 0.20, railStep + 0.05), 1500)
   for (let i = 0; i < railPerSide; i++) {
     const sR = i * railStep
     for (const side of [-K.HALF - 0.25, K.HALF + 0.25]) {
       if ((side<0 && K.junction(sR)) || Math.abs(sR-5404)<10) continue
-      const p = K.at(sR, side)
-      dummy.position.set(p.x, p.y + 0.55, p.z); dummy.rotation.set(0, -p.h, 0); dummy.updateMatrix()
-      dummy.scale.setScalar(1); dummy.updateMatrix(); railPosts.setMatrixAt(pi++, dummy.matrix)
-      for (const hOff of [0.30, 0.62, 0.95]) {
-        const pm = K.at(sR + railStep * 0.5, side)
-        dummy.position.set(pm.x, pm.y + hOff, pm.z); dummy.rotation.set(0, -pm.h, 0); dummy.updateMatrix()
-        railBars.setMatrixAt(bi++, dummy.matrix)
-      }
+      const p = K.at(sR, side), pm = K.at(sR + railStep * 0.5, side)
+      posts.put(sR, p.x, p.y + 0.55, p.z, -p.h)
+      for (const hOff of [0.30, 0.62, 0.95]) bars.put(sR, pm.x, pm.y + hOff, pm.z, -pm.h)
     }
   }
-  railPosts.castShadow = railBars.castShadow = railPosts.receiveShadow = railBars.receiveShadow = true
-  railPosts.count=pi; railBars.count=bi
-  scene.add(railPosts, railBars)
+  posts.done(); bars.done()
 
   // street lamps with their arm over the road, both edges
   const lamp = rows(kit('Lamp'), 900), glows = []
@@ -462,18 +456,32 @@ export function ground(scene) {
   const bancas = [], hullKit = part('props', 'Banca')
   for (let i = 0; i < 34; i++) {
     const b = hullKit.clone(), t = 34 + rr() * rr() * 260, bp = K.at(120 + i * 214, t)
-    b.position.set(bp.x, 0.15, bp.z); b.rotation.set(0, -bp.h + (rr() - 0.5) * 2.4, 0); scene.add(b); bancas.push({ mesh: b, phase: i * 1.7 })
+    b.position.set(bp.x, 0.15, bp.z); b.rotation.set(0, -bp.h + (rr() - 0.5) * 2.4, 0); scene.add(b); sleeper(b); bancas.push({ mesh: b, s: 120 + i * 214, phase: i * 1.7 })
   }
 
+  // single things (road pieces, signs, kerbs, junction details): only those near the rider are drawn. The reach grows with their size
+  const things = [], ball = new THREE.Sphere(), keep = new Set([ocean, far, ...bancas.map((b) => b.mesh), ...chunks.map((c) => c.m)])
+  scene.updateMatrixWorld(true)
+  for (const top of scene.children) {
+    if (before.has(top) || keep.has(top)) continue
+    top.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh) return
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); ball.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); if (ball.radius > 400) return
+      things.push({ o: sleeper(o), s: K.locate(ball.center.x, ball.center.z).s, reach: o.material === roadMat || o.material === landMat ? 3400 : ball.radius < 2.5 ? 420 : ball.radius < 12 ? 1000 : 2000 }); if (o === top) { o.matrixAutoUpdate = false }
+    })
+  }
+  let culledAt = -1e9, culledNear = 0
   let tTotal = 0
   return {
     near: 1,
     update(dt, cam, sNow) {
       updateRoad(dt,sNow)
       far.position.set(cam.position.x, 0, cam.position.z)
+      if (Math.abs(sNow - culledAt) > 12 || culledNear !== this.near) { culledAt = sNow; culledNear = this.near; const k = Math.max(0.42, this.near); for (const q of things) q.o.visible = Math.abs(q.s - sNow) < q.reach * k + 60 }
       for (const c of chunks) c.m.visible = Math.abs(c.s - sNow) < c.reach * this.near + CH / 2
       oceanTime.value += dt; tTotal += dt
       for (const b of bancas) {
+        b.mesh.visible = Math.abs(b.s - sNow) < 900 * Math.max(0.6, this.near); if (!b.mesh.visible) continue
         b.mesh.position.y = 0.18 + Math.sin(tTotal * 1.8 + b.phase) * 0.14
         b.mesh.rotation.z = Math.sin(tTotal * 1.4 + b.phase) * 0.06
       }

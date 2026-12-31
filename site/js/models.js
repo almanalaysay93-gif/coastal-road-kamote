@@ -2,6 +2,8 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/gltf'
 import { clone } from '../vendor/SkeletonUtils.js'
+import { mergeGeometries } from '../vendor/BufferGeometryUtils.js'
+import { PHONE } from './touch.js'
 
 // Fixed in bind coordinates so the hairline stays on the scalp under the helmet.
 function croppedHair(material) {
@@ -23,6 +25,23 @@ function croppedHair(material) {
     `)
   }
 }
+// Pieces without a picture (belt, cap, helmet, frame ...) become one piece with coloured points: one draw instead of six
+function oneFlat(scene) {
+  const groups = new Map()
+  scene.traverse((o) => { if (o.isMesh && !o.material.map && !o.material.transparent && !/light|Amber|Led|Screen/i.test(o.material.name)) { const k = o.parent.uuid + !!o.isSkinnedMesh; groups.set(k, [...(groups.get(k) ?? []), o]) } })
+  for (const list of groups.values()) {
+    if (list.length < 2) continue
+    const need = ['position', 'normal', ...(list[0].isSkinnedMesh ? ['skinIndex', 'skinWeight'] : [])]
+    const geos = list.map((o) => { const g = new THREE.BufferGeometry(), n = o.geometry.attributes.position.count, c = new Float32Array(n * 3); for (const a of need) g.setAttribute(a, o.geometry.attributes[a].clone()); for (let i = 0; i < n; i++) o.material.color.toArray(c, i * 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.setIndex(o.geometry.index?.clone() ?? [...Array(n).keys()]); if (!o.isSkinnedMesh) { o.updateMatrix(); g.applyMatrix4(o.matrix) } return g })
+    const g = mergeGeometries(geos); if (!g) continue
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.12, side: THREE.DoubleSide, name: 'Flat' }), a = list[0], o = a.isSkinnedMesh ? new THREE.SkinnedMesh(g, m) : new THREE.Mesh(g, m)
+    if (a.isSkinnedMesh) { o.position.copy(a.position); o.quaternion.copy(a.quaternion); o.scale.copy(a.scale); o.bind(a.skeleton, a.bindMatrix) }
+    o.castShadow = o.receiveShadow = true; a.parent.add(o); for (const x of list) x.removeFromParent()
+  }
+}
+// something hidden needs no places worked out for its bones and parts
+export const sleeper = (o) => { o.updateMatrixWorld = function (force) { if (this.visible) THREE.Object3D.prototype.updateMatrixWorld.call(this, force) }; return o }
+
 const loader = new GLTFLoader()
 const load = (name) => loader.loadAsync(`./assets/models/${name}.glb`).then((g) => {
   g.scene.traverse((o) => {
@@ -33,6 +52,8 @@ const load = (name) => loader.loadAsync(`./assets/models/${name}.glb`).then((g) 
     if (o.material.name === 'Helmet' || o.material.name === 'Band') o.material.side = THREE.DoubleSide
     if (o.material.name === 'Leaves') { o.material.side = THREE.DoubleSide; o.material.shadowSide = THREE.DoubleSide }
   })
+  if (/char_(patrol|lto|runner|cyclist)/.test(name) || (PHONE && /bike_(patrol|road)/.test(name))) oneFlat(g.scene)
+  if (PHONE && /char_(patrol|lto|runner|cyclist)|houses|bike_road/.test(name)) g.scene.traverse((o) => { o.castShadow = false })
   return g.scene
 })
 const NAMES = ['char_rider', 'char_tatay', 'char_patrol', 'char_patrol_moto', 'char_lto', 'char_runner_a', 'char_runner_b', 'char_cyclist', 'bike_raider_drag', 'patrol_flatbed', 'bike_cruiser', 'bike_patrol', 'bike_road',
@@ -49,8 +70,9 @@ export class Figure {
   constructor(name, scale = 1) {
     this.root = clone(MODEL[name]); this.root.scale.setScalar(scale); this.scale = scale; this.bone = {}
     this.root.updateMatrixWorld(true)
+    let bones = null                       // all clothes of a person hang on one skeleton (the clone gives every piece its own copy)
     this.root.traverse((o) => {
-      if (o.isSkinnedMesh) { o.frustumCulled = false; this.mesh = o }
+      if (o.isSkinnedMesh) { o.frustumCulled = false; this.mesh = o; if (bones && bones.bones.length === o.skeleton.bones.length && bones.bones.every((b, i) => b === o.skeleton.bones[i])) o.skeleton = bones; else bones ??= o.skeleton }
       if (o.isBone) this.bone[o.name] = { o, rest: o.quaternion.clone(), at: o.position.clone(), P: o.parent.getWorldQuaternion(new THREE.Quaternion()), w: o.getWorldPosition(new THREE.Vector3()).divideScalar(scale) }
     })
     this.hip = this.bone.pelvis.o.getWorldPosition(new THREE.Vector3())

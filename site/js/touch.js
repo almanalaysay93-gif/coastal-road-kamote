@@ -1,0 +1,30 @@
+// PHONE: steering by dragging the left thumb, buttons for the right one, the throttle opens by itself. The buttons press the same keys as a keyboard, so the game has only one set of rules.
+const Q = new URLSearchParams(location.search)
+export const PHONE = Q.has('touch') || matchMedia('(hover: none) and (pointer: coarse)').matches
+export const pad = { steer: 0 }
+
+export function touchControls(down, act) {
+  if (!PHONE) return
+  document.body.classList.add('touch')
+  const zone = document.querySelector('#steer'), knob = document.querySelector('#knob'), base = document.querySelector('#stick'); let id = null, x0 = 0
+  const move = (e) => { if (e.pointerId !== id) return; const reach = 58, d = e.clientX - x0; if (Math.abs(d) > reach * 1.25) x0 = e.clientX - Math.sign(d) * reach * 1.25; const v = Math.max(-1, Math.min(1, d / reach)); pad.steer = Math.sign(v) * Math.abs(v) ** 1.35; knob.style.transform = `translateX(${v * 44}px)` }     // fine near the middle, full lock at the end
+  const free = (e) => { if (e && e.pointerId !== id) return; id = null; pad.steer = 0; knob.style.transform = ''; base.style.transform = ''; base.classList.remove('on') }
+  zone.addEventListener('pointerdown', (e) => { if (id !== null) return; id = e.pointerId; x0 = e.clientX; zone.setPointerCapture?.(id); const b = zone.getBoundingClientRect(), r = base.offsetWidth / 2; base.style.transform = `translate(${Math.max(8, Math.min(b.width - 2 * r - 4, e.clientX - b.left - r)) - base.offsetLeft}px,${Math.max(0, Math.min(b.height - base.offsetHeight, e.clientY - b.top - base.offsetHeight / 2)) - base.offsetTop}px)`; base.classList.add('on') })
+  zone.addEventListener('pointermove', move); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) zone.addEventListener(n, free)
+  for (const b of document.querySelectorAll('#touch button')) {
+    const key = b.dataset.key, name = b.dataset.act, up = () => { b.classList.remove('on'); if (key) down.delete(key) }
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('on'); navigator.vibrate?.(8); if (key) { b.setPointerCapture?.(e.pointerId); down.add(key) } else act[name]() })
+    for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, up)
+  }
+  addEventListener('contextmenu', (e) => e.preventDefault()); addEventListener('blur', () => free())
+  for (const n of ['gesturestart', 'dblclick']) document.addEventListener(n, (e) => e.preventDefault(), { passive: false })
+}
+
+// full screen and sideways, where the phone allows it (iPhones do not)
+export function wide() { if (!PHONE || document.fullscreenElement) return; const p = document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); p?.then?.(() => screen.orientation?.lock?.('landscape')?.catch?.(() => {})).catch(() => {}) }
+
+// a narrow picture would show only a strip of the road: open the lens upwards until enough of it is in view
+export function lens(camera) {
+  const plain = camera.updateProjectionMatrix.bind(camera), D = Math.PI / 180
+  camera.updateProjectionMatrix = () => { const f = camera.fov; if (camera.aspect < 1) camera.fov = Math.min(97, 2 * Math.atan(Math.tan(f * D / 2) * (1 / camera.aspect) ** 0.72) / D); plain(); camera.fov = f }
+}

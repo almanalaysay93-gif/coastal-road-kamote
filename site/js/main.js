@@ -12,6 +12,7 @@ import { traffic } from './traffic.js'
 import { Ragdoll } from './ragdoll.js'
 import { Cutscene } from './cutscene.js'
 import { Pursuit } from './pursuit.js'
+import { PHONE, pad, touchControls, wide, lens } from './touch.js'
 import { Sound } from './sound.js'
 
 const Q = new URLSearchParams(location.search), BOT = Q.has('bot'), STILL = Q.has('man')
@@ -25,7 +26,8 @@ function setWanted(level) {
 }
 const renderer = new THREE.WebGLRenderer({ canvas, powerPreference: 'high-performance', antialias: false })
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(72, 16 / 9, 0.1, 9000), picture = new Picture(renderer, scene, camera)
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(72, 16 / 9, 0.1, 9000), picture = new Picture(renderer, scene, camera, PHONE)
+lens(camera)
 const sun = light(scene, renderer), coastal = ground(scene), man = rider(scene), roadTraffic = traffic(scene), sfx = new Sound(), doll = new Ragdoll(scene, man), cut = new Cutscene(scene, man, roadTraffic, camera, picture, sfx), hunt = new Pursuit(scene, camera, picture, renderer, roadTraffic, { get s() { return ride.r.s }, get t() { return ride.r.t } })
 
 // day or night: chosen in the menu, seen at once behind it, kept for the next visit
@@ -109,8 +111,8 @@ function taunt() {
 
 function input() {
   const k = ride.keys
-  k.steer = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft')
-  k.pedal = on('KeyW', 'ArrowUp')
+  k.steer = clamp(on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + pad.steer, -1, 1)
+  k.pedal = PHONE ? 1 - on('KeyS', 'ArrowDown') : on('KeyW', 'ArrowUp')
   k.brake = on('KeyS', 'ArrowDown')
   k.jump = on('Space')
   k.superman = on('ShiftLeft', 'ShiftRight', 'KeyE')
@@ -118,7 +120,7 @@ function input() {
 }
 
 const look = { yaw: 0, pitch: 0, tx: 0, ty: 0, lx: 0, ly: 0, idle: 9, home: false }
-canvas.addEventListener('click', () => { if (mode === 'cut' && cut.t > 0.6) cut.end() })
+canvas.addEventListener('click', () => { if (mode === 'cut' && cut.t > 0.6) cut.end(); else if (PHONE && mode === 'play' && ride.down) press('Space') })
 addEventListener('mousemove', (e) => {
   if (document.pointerLockElement !== canvas) return
   look.tx = clamp(look.tx + e.movementX * 0.0021, -3, 3)
@@ -137,7 +139,7 @@ function mouse(dt) {
 
 let raw = true
 function lock() {
-  if (navigator.webdriver || BOT || STILL) return
+  if (navigator.webdriver || BOT || STILL || PHONE || !canvas.requestPointerLock) return
   const p = raw ? canvas.requestPointerLock({ unadjustedMovement: true }) : canvas.requestPointerLock()
   p?.catch?.((e) => {
     if (raw && e.name === 'NotSupportedError') { raw = false; lock() }
@@ -205,7 +207,15 @@ function standUp() { doll.stop(); ride.recover(); roadTraffic.clear(ride); crash
 $('#up').addEventListener('click', () => { if (crash?.shown > 0.5) getUp() })
 
 function pause() { say('Paused. Tatay D is waiting on the highway.', 'Ride on'); setMode('pause') }
-$('#go').addEventListener('click', play)
+$('#go').addEventListener('click', () => { wide(); play() })
+const press = (code) => dispatchEvent(new KeyboardEvent('keydown', { code }))
+touchControls(down, { taunt, bank: () => press('KeyB'), pause: () => { if (mode === 'play' && !ride.down) pause() } })
+document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play' && !BOT) pause() })
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); say('The graphics of this device gave up. Load the page again.', 'Load again'); setMode('pause'); $('#go').onclick = () => location.reload() })
+// music and memes also as buttons in the menu, for phones without keys
+function switches() { $('#music').setAttribute('aria-pressed', String(music)); $('#memes').setAttribute('aria-pressed', String(memes)) }
+$('#music').addEventListener('click', () => { music = !music; sfx.setMusic(music); try { localStorage.setItem('music', music ? 'on' : 'off') } catch { /* not kept */ } switches() })
+$('#memes').addEventListener('click', () => { memes = !memes; try { localStorage.setItem('memes', memes ? 'on' : 'off') } catch { /* not kept */ } switches() }); switches()
 
 const eye = new THREE.Vector3(), aim = new THREE.Vector3(), ahead = new THREE.Vector3()
 let dir = 0, high = 0
@@ -248,7 +258,7 @@ function playScene(name, after) {
 
 function handleTrafficEvent(ev, data) {
   if (ev === 'bump') {
-    shake = 1; sfx.thud(9); sfx.crash(); hunt.burst(data.x, K.axisY() + 0.7, data.z, ride.r.vx, ride.r.vz, 34); meme(['aray', 'hoy'], { chance: 0.5 })
+    shake = 1; navigator.vibrate?.(PHONE ? 60 : 0); sfx.thud(9); sfx.crash(); hunt.burst(data.x, K.axisY() + 0.7, data.z, ride.r.vx, ride.r.vz, 34); meme(['aray', 'hoy'], { chance: 0.5 })
     showBanner(data.hits === 1 ? 'BANGGA! TWO MORE AND YOU ARE CAUGHT' : 'BANGGA! ONE MORE AND YOU ARE CAUGHT', '#ff6b5a'); return
   }
   if (ev === 'takedown') { if (!BOT && hunt.takedown(data, ride.time)) { shake = 0; ride.safe = Math.max(ride.safe, ride.time + 2); sfx.crash() } return }
@@ -268,7 +278,7 @@ function handleTrafficEvent(ev, data) {
     if (data === 'ticket') { total.fines += 500; sfx.talk('cop_ticket', 1.0, 0, true) }
     if (data === 'wreck') meme(['tawa', 'oops'], { delay: 0.25, first: true }); if (data === 'escape') meme(['gigil', 'tawa'], { chance: 0.6 })
   }
-  else if (ev === 'crash') { sfx.crash(); meme(['aray'], { delay: 0.75, first: true, vol: 0.9 }) }
+  else if (ev === 'crash') { navigator.vibrate?.(PHONE ? [90, 40, 140] : 0); sfx.crash(); meme(['aray'], { delay: 0.75, first: true, vol: 0.9 }) }
   else if (ev === 'boss') {
     ride.wanted = 5
     const go = () => { showBanner('TATAY D IS BEHIND YOU. BANK YOUR POINTS!', '#ff3b3b'); $('#boss').style.display = 'block' }
@@ -349,7 +359,7 @@ function step(dt, draw = true) {
   const chainEl = $('#chain')
   if (ride.unbanked > 0) {
     chainEl.style.display = 'block'
-    $('#chainVal').textContent = `+${Math.round(ride.unbanked)} x${ride.mult} [B]`
+    $('#chainVal').textContent = `+${Math.round(ride.unbanked)} x${ride.mult}${PHONE ? '' : ' [B]'}`
     $('#chainBar').style.transform = `scaleX(${clamp(ride.chainT / 4.0, 0, 1)})`
   } else {
     chainEl.style.display = 'none'
@@ -387,7 +397,7 @@ async function bench() {
   }
   const room = beat > 0.012 ? beat * 860 : 14
   if (all <= room) return
-  if (own > all * 0.6) { coastal.near = 0.6; sunSmall() }
+  if (own > all * 0.6) { coastal.near = Math.min(coastal.near, 0.6); sunSmall() }
   else { level = STEPS.findIndex((s) => all * cost(s) <= room); if (level < 0) level = STEPS.length - 1; picture.size(STEPS[level]) }
 }
 const count = { t: 0, n: 0, late: 0, wait: 2 }
@@ -404,6 +414,7 @@ function sunSmall() {
   scene.traverse((o) => { if (o.isDirectionalLight && o.shadow.mapSize.x > 1024) { o.shadow.mapSize.set(1024, 1024); o.shadow.map?.dispose(); o.shadow.map = null } })
 }
 addEventListener('resize', () => picture.size())
+if (PHONE) { coastal.near = 0.45; sunSmall() }
 
 picture.size(+(Q.get('share') || 1)); follow(0); man.pose(ride.r); roadTraffic.update(0, ride, () => {}); coastal.update(0, camera, ride.r.s)
 await renderer.compileAsync(scene, camera)

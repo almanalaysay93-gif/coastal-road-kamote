@@ -49,7 +49,7 @@ export class Pursuit {
   // after the picture: the mirror, every second frame a new one, only while somebody is behind
   mirror(r, on) {
     const near = this.traffic.cops.some((c) => c.state !== 'off' && c.gap < 1 && c.gap > -75 && c.mesh.visible) || (this.traffic.boss.active && this.traffic.boss.distBehind < 75)
-    on = on && near && !this.take && innerWidth > 760; if (on !== !!this.show) { this.show = on; this.frameBox.classList.toggle('on', on) } if (!on) return
+    on = on && near && !this.take && innerWidth > 760 && !this.picture.light; if (on !== !!this.show) { this.show = on; this.frameBox.classList.toggle('on', on) } if (!on) return
     const R = this.renderer, E = this.eye
     if (this.frame++ % 2 === 0) {
       E.position.set(r.x - Math.sin(r.h) * 0.9, r.y + 1.75, r.z + Math.cos(r.h) * 0.9); E.lookAt(r.x - Math.sin(r.h) * 12, r.y + 0.75, r.z + Math.cos(r.h) * 12); E.updateMatrixWorld()

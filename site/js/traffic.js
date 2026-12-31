@@ -1,7 +1,8 @@
 // TRAFFIC, ENFORCERS & Tatay D: Blender cars and jeepneys, MakeHuman runners, cyclists, Coastal Patrol, LTO and the boss on his cruiser. Rules of the road and of the chase are here too.
 import * as THREE from 'three'
 import * as K from './route.js'
-import { MODEL, Figure } from './models.js'
+import { MODEL, Figure, sleeper } from './models.js'
+import { PHONE } from './touch.js'
 import { blob } from './world.js'
 import { headlights } from './night.js'
 
@@ -266,6 +267,7 @@ export function traffic(scene) {
     c.mesh.position.set(p.x, p.y, p.z); c.mesh.rotation.set(0, -p.h - vt * 0.03, -c.lean, 'YXZ'); for (const w of u.wheels) w.rotation.x -= c.v * dt / 0.315; u.flash(ride.time + i * 0.17); u.order(c.state === 'flank', ride.time, dt, c.state === 'ram' && c.gap > -2.5 ? Math.sign(r.t - c.t) : 0, c.gap > -9 && c.state !== 'drop' ? Math.sign(r.t - c.t) : 0)
   }
 
+  for (const o of [...entities, ...cops, boss]) sleeper(o.mesh)
   const nearCooldown = new Map()
 
   return {
@@ -315,8 +317,8 @@ export function traffic(scene) {
         e.mesh.position.set(p.x, p.y, p.z)
         e.mesh.rotation.y = -p.h + ((e.dir ?? Math.sign(e.v)) < 0 ? Math.PI : 0) - (e.yaw ?? 0)
 
-        const near = Math.abs(ds) < 260 && ds > -30, u = e.mesh.userData
-        if (u.f) e.mesh.visible = near                                  // people are skinned: far away they are not drawn at all
+        const near = ds < (PHONE ? 130 : 260) && ds > (PHONE ? -12 : -30), u = e.mesh.userData
+        if (u.f) e.mesh.visible = near; else if (e.drives) e.mesh.visible = ds > -90 && ds < (PHONE ? 420 : 700)                                  // people are skinned: far away they are not drawn at all
         if (near) {
           if (e.kind === 'runner') run(u.f, ride.time * 9 + e.phase)
           else if (e.kind === 'cyclist') u.pedal(-ride.time * 8 - e.phase)
