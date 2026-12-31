@@ -5,14 +5,13 @@
 #time [value=day]{--pos:75% 0%}
 #time [value=night]{--pos:100% 0%}
 #touch .bank,#chainVal{--pos:0% 33.333333333333336%}
-#touch .taunt,#memes{--pos:25% 33.333333333333336%}
+#touch .taunt{--pos:25% 33.333333333333336%}
 #touch .brake{--pos:50% 33.333333333333336%}
 #touch .super{--pos:75% 33.333333333333336%}
 #touch .stand{--pos:100% 33.333333333333336%}
 #touch .wheelie{--pos:0% 66.66666666666667%}
 #touch .back{--pos:25% 66.66666666666667%}
 #touch .pause{--pos:50% 66.66666666666667%}
-#music{--pos:75% 66.66666666666667%}
 #boss,#cops{--pos:100% 66.66666666666667%}
 #parts+.sum span{--pos:0% 100%}
 #card .bike .sum:nth-of-type(2) span{--pos:25% 100%}

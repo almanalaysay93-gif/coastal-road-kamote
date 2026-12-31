@@ -1,7 +1,8 @@
 // PHONE: steering by dragging the left thumb, buttons for the right one, the throttle opens by itself. The buttons press the same keys as a keyboard, so the game has only one set of rules.
+import { opt, buzz } from './settings.js'
 const Q = new URLSearchParams(location.search)
 export const PHONE = Q.has('touch') || matchMedia('(hover: none) and (pointer: coarse)').matches
-export const pad = { steer: 0 }
+export const pad = { steer: 0, tilt: 0 }
 
 export function touchControls(down, act) {
   if (!PHONE) return
@@ -13,11 +14,31 @@ export function touchControls(down, act) {
   zone.addEventListener('pointermove', move); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) zone.addEventListener(n, free)
   for (const b of document.querySelectorAll('#touch button')) {
     const key = b.dataset.key, name = b.dataset.act, up = () => { b.classList.remove('on'); if (key) down.delete(key) }
-    b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('on'); navigator.vibrate?.(8); if (key) { b.setPointerCapture?.(e.pointerId); down.add(key) } else act[name]() })
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('on'); buzz(8); if (key) { b.setPointerCapture?.(e.pointerId); down.add(key) } else act[name]() })
     for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, up)
   }
   addEventListener('contextmenu', (e) => e.preventDefault()); addEventListener('blur', () => free())
   for (const n of ['gesturestart', 'dblclick']) document.addEventListener(n, (e) => e.preventDefault(), { passive: false })
+}
+
+// TILT: the phone is the handlebar. How far its right edge hangs down, from the direction of gravity, so it works upright, sideways either way round and lying back
+let felt = false
+export function roll(beta, gamma, angle) {
+  const D = Math.PI / 180, b = beta * D, g = gamma * D, a = angle * D, down = Math.cos(b) * Math.sin(g) * Math.cos(a) + Math.sin(b) * Math.sin(a)
+  return Math.asin(Math.max(-1, Math.min(1, down))) / D
+}
+function feel(e) {
+  if (e.beta === null || e.gamma === null) return
+  felt = true; const r = roll(e.beta, e.gamma, screen.orientation?.angle ?? window.orientation ?? 0), v = Math.min(1, Math.max(0, Math.abs(r) - 2) / (opt.lock - 2))          // 2 degrees of rest in the middle
+  pad.tilt = Math.sign(r) * v ** 1.2
+}
+// has to start from a tap: iPhones ask the player first. False: refused, or no sensor
+export async function tiltOn() {
+  const E = window.DeviceOrientationEvent
+  if (E?.requestPermission && await E.requestPermission().catch(() => 'denied') !== 'granted') return false
+  addEventListener('deviceorientation', feel)
+  for (let i = 0; i < 12 && !felt; i++) await new Promise((ok) => setTimeout(ok, 100))
+  return felt
 }
 
 // full screen and sideways, where the phone allows it. iPhones have no full screen for pages: there the game goes to the home screen

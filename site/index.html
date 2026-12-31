@@ -99,8 +99,15 @@
   #map p{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);white-space:nowrap;padding:2px 9px;border-radius:9px;background:#188038;color:#fff;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums} #map small{position:absolute;left:50%;bottom:13px;transform:translateX(-50%);white-space:nowrap;font-size:7px;font-weight:500;color:#3c4043;background:#ffffffa6;padding:0 3px;border-radius:3px}
   /* phones */
   body.touch #map{left:calc(var(--l) + 190px);top:var(--t);bottom:auto;width:84px} body.touch #map p{bottom:-8px;padding:1px 6px;font-size:10px} body.touch #map small{bottom:9px;font-size:6px} @media (orientation:landscape){body.touch #boss{left:calc(50% + 80px)}}
-  #touch,#touchHow,#turn,#music,#memes{display:none} #opts{display:flex;gap:10px} body.touch :is(#music,#memes){display:block}
+  #touch,#touchHow,#turn{display:none} #opts{display:flex;gap:10px}
   #touch .screen{left:calc(var(--l) + 128px);top:calc(var(--t) + 62px)} #touch button.screen::before,#opts #full::before{content:"";mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12V5h7M20 5h7v7M27 20v7h-7M12 27H5v-7'/%3E%3C/svg%3E") center/contain no-repeat} #touch button.screen::before{width:20px;height:20px;margin:auto} #opts #full::before{display:inline-block;width:1.1em;height:1.1em;margin-right:.45em;vertical-align:-.18em;background:#ffd166} body.full #touch button.screen::before,body.full #opts #full::before{mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v7H5M20 5v7h7M27 20h-7v7M12 27v-7H5'/%3E%3C/svg%3E") center/contain no-repeat}
+  body:not(.tilt) .byTilt,body.tilt .byThumb,body.tilt #steer,body:not(.touch) #set .phone,body:not(.tilt) #set .tiltOnly{display:none}
+  #opts #settings::before{mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M4 9h12M24 9h4M4 23h4M16 23h12'/%3E%3Ccircle cx='20' cy='9' r='4'/%3E%3Ccircle cx='12' cy='23' r='4'/%3E%3C/svg%3E") center/contain no-repeat;background:#ffd166}
+  #set{box-sizing:border-box;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 16px);overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;padding:16px 20px;border:2px solid #ffd166;border-radius:12px;background:#11161d;color:#f4efe6;font:600 16px system-ui} #set::backdrop{background:#000a}
+  #set header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px} #set h2{margin:0;font-size:22px} #setDone{padding:10px 22px;font-size:16px}
+  #setRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:8px 28px} #set [data-set]{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}
+  .seg{display:flex;border:2px solid #ffffff55;border-radius:8px;overflow:hidden} .seg button{min-height:42px;padding:6px 14px;border-radius:0;background:#0000;color:#f4efe6;font-size:15px} .seg button[aria-pressed="true"]{background:#ffd166;color:#11161d} .seg button:focus-visible{outline-offset:-5px}
+  #setNote{margin:8px 0 0;min-height:1.3em;font-size:14px;color:#ffd166}
   #opts button{background:#0006;color:#f4efe6;border:2px solid #ffffff55;padding:9px 16px;font-size:16px} #opts button[aria-pressed="true"]{border-color:#ffd166;color:#ffd166}
   body.touch{--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right));--b:max(14px,env(safe-area-inset-bottom));--t:max(10px,env(safe-area-inset-top));touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:#0000;overscroll-behavior:none}
   body.touch canvas{touch-action:none}
@@ -144,7 +151,7 @@
   <p id="text">Weave through Davao traffic, bank your points, and take the Roxas exit before Coastal Patrol or Tatay D catches you.</p>
   <div id="how">
     <section><h2>Controls</h2><dl id="touchHow">
-      <dt>Left thumb</dt><dd>Drag left or right to steer</dd><dt>Gas</dt><dd>Opens by itself</dd><dt>Brake</dt><dd>Hold to slow down or pull over</dd><dt>Wheelie</dt><dd>Hold for a wheelie, tap to hop</dd><dt>Superman</dt><dd>Hold for 16% more top speed</dd><dt>Bank</dt><dd>Keep the points you have</dd><dt>Taunt</dt><dd>Fills the taunt meter</dd><dt>Back</dt><dd>Hold to look behind you</dd>
+      <dt class="byThumb">Left thumb</dt><dd class="byThumb">Drag left or right to steer</dd><dt class="byTilt">Tilt</dt><dd class="byTilt">Turn the phone like a handlebar to steer</dd><dt>Gas</dt><dd>Opens by itself</dd><dt>Brake</dt><dd>Hold to slow down or pull over</dd><dt>Wheelie</dt><dd>Hold for a wheelie, tap to hop</dd><dt>Superman</dt><dd>Hold for 16% more top speed</dd><dt>Bank</dt><dd>Keep the points you have</dd><dt>Taunt</dt><dd>Fills the taunt meter</dd><dt>Back</dt><dd>Hold to look behind you</dd>
     </dl><dl id="keys">
       <dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>Throttle, brake</dd>
       <dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>Steer left, right</dd>
@@ -170,10 +177,22 @@
     </ul></section>
   </div>
   <p id="turn">Turn your phone sideways for a wider view.</p>
-  <div id="opts"><button type="button" id="full">Full screen</button><button type="button" id="music" aria-pressed="true">Music</button><button type="button" id="memes" aria-pressed="true">Memes</button></div>
+  <div id="opts"><button type="button" id="full">Full screen</button><button type="button" id="settings" aria-haspopup="dialog">Settings</button></div>
   <div id="time" role="group" aria-label="Time of day"><button type="button" value="day" aria-pressed="true">Day</button><button type="button" value="night" aria-pressed="false">Night</button></div>
   <button id="go" disabled>Loading</button>
 </div>
+<dialog id="set" aria-labelledby="setTitle" closedby="any">
+  <header><h2 id="setTitle">Settings</h2><button type="button" id="setDone">Done</button></header>
+  <div id="setRows">
+    <div data-set="music" role="group" aria-label="Music"><span>Music</span><div class="seg"><button type="button" value="on">On</button><button type="button" value="off">Off</button></div></div>
+    <div data-set="memes" role="group" aria-label="Meme sounds"><span>Meme sounds</span><div class="seg"><button type="button" value="on">On</button><button type="button" value="off">Off</button></div></div>
+    <div data-set="graphics" role="group" aria-label="Graphics"><span>Graphics</span><div class="seg"><button type="button" value="auto">Auto</button><button type="button" value="high">High</button><button type="button" value="low">Low</button></div></div>
+    <div data-set="steer" role="group" aria-label="Steering" class="phone"><span>Steering</span><div class="seg"><button type="button" value="thumb">Thumb</button><button type="button" value="tilt">Tilt</button></div></div>
+    <div data-set="lock" role="group" aria-label="Tilt strength" class="phone tiltOnly"><span>Tilt strength</span><div class="seg"><button type="button" value="32">Soft</button><button type="button" value="22">Normal</button><button type="button" value="14">Strong</button></div></div>
+    <div data-set="buzz" role="group" aria-label="Vibration" class="phone"><span>Vibration</span><div class="seg"><button type="button" value="on">On</button><button type="button" value="off">Off</button></div></div>
+  </div>
+  <p id="setNote" role="status"></p>
+</dialog>
 <div id="fractureLabel"></div>
 <div id="meme" aria-live="polite"></div>
 <div id="cut"><div id="cutCard"><b>Tatay D</b><span>Ang Tatay ng Kalsada</span></div><div id="cutLine"></div><div id="cutSkip">Space to skip</div></div>

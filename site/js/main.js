@@ -13,7 +13,8 @@ import { Ragdoll } from './ragdoll.js'
 import { Cutscene } from './cutscene.js'
 import { Pursuit } from './pursuit.js'
 import { minimap } from './minimap.js'
-import { PHONE, pad, touchControls, wide, lens, fullScreen, onFull } from './touch.js'
+import { opt, show, note, settings, buzz } from './settings.js'
+import { PHONE, pad, tiltOn, touchControls, wide, lens, fullScreen, onFull } from './touch.js'
 import { Sound } from './sound.js'
 
 const Q = new URLSearchParams(location.search), BOT = Q.has('bot'), STILL = Q.has('man')
@@ -53,7 +54,7 @@ const ride = new Ride((name, data) => {
     sfx.thud(data)
     showBanner('HUMP  -' + Math.round(data*3.6) + ' km/h','#ffd166')
   }
-  if (name === 'full') { sfx.bossAlert(); navigator.vibrate?.(PHONE ? [80, 40, 80] : 0); showBanner('TAUNT METER FULL! NOW THEY CAN CATCH YOU', '#ff3b3b') }
+  if (name === 'full') { sfx.bossAlert(); if (PHONE) buzz([80, 40, 80]); showBanner('TAUNT METER FULL! NOW THEY CAN CATCH YOU', '#ff3b3b') }
   if (name === 'cool') showBanner('LUMAMIG NA SILA. SAFE FROM ARREST', '#4ade80')
   if (name === 'finish') {
     wonT = 3; roadTraffic.boss.active = false; $('#boss').style.display = 'none'; sfx.nearmiss(); meme(['cheer', 'galing'], { first: true }); showBanner('NAKALABAS KA! ROXAS EXIT', '#4ade80')
@@ -83,8 +84,8 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyC' && mode === 'play') { helmetCam = !helmetCam; man.setHelmetCam(helmetCam); snap = true }
   if (e.code === 'KeyB' && mode === 'play') { const amt = ride.bank(); if (amt > 0) { sfx.nearmiss(); meme(amt >= 1000 ? ['cheer'] : ['ding'], { vol: 0.7 }); showBanner(`BANKED +${amt}`, '#4ade80') } }
   if (e.code === 'KeyT' && !e.repeat) taunt()
-  if (e.code === 'KeyM' && !e.repeat && mode === 'play') { memes = !memes; try { localStorage.setItem('memes', memes ? 'on' : 'off') } catch { /* not kept */ } showBanner(memes ? 'MEMES ON' : 'MEMES OFF', '#ffd166') }
-  if (e.code === 'KeyN' && !e.repeat && (mode === 'play' || mode === 'crash' || mode === 'cut')) { music = !music; sfx.setMusic(music); try { localStorage.setItem('music', music ? 'on' : 'off') } catch { /* not kept */ } showBanner(music ? 'MUSIC ON' : 'MUSIC OFF', '#ffd166') }
+  if (e.code === 'KeyM' && !e.repeat && mode === 'play') { flip('memes'); showBanner('MEMES ' + opt.memes.toUpperCase(), '#ffd166') }
+  if (e.code === 'KeyN' && !e.repeat && (mode === 'play' || mode === 'crash' || mode === 'cut')) { flip('music'); showBanner('MUSIC ' + opt.music.toUpperCase(), '#ffd166') }
   if (e.code === 'Escape' && mode === 'play') pause()
 })
 addEventListener('keyup', (e) => down.delete(e.code))
@@ -92,10 +93,9 @@ addEventListener('blur', () => { down.clear(); if (mode === 'play' && !BOT) paus
 
 // THE MEMES: one line at a time, never the same twice in a row, never over the narrator. M switches them off (for videos that have to be free of other people's sounds)
 const LINE = { ulit: 'ULIT-ULITIN KO PA BA?', galing: 'GALING MO!', gasp: '', ding: '', cheer: '', bangkay: 'DADAAN SILA SA IBABAW NG AKING BANGKAY!', talon: 'GE, TALON! UNA ULO!', aray: 'ARAY KO!', finish: 'WALA NA, FINISH NA!', tawa: '', oops: 'OOPS! TAMA NA!', gigil: 'HA! NANGGIGIGIL KA?', paano: 'PAANO MO NASABI?', biro: 'NAGBIBIRO LANG AKO!', problema: 'PARANG MAY PROBLEMA KA?', hoy: 'HOY!', dun: '', kamote: 'SA KAMOTE RIN TAYO MAMAMATAY!' }
-let memes = true, music = true, lastMeme = '', memeT = 0, stunt = '', stuntT = 0, tauntT = 0, near = false, cutName = ''; const told = {}
-try { memes = localStorage.getItem('memes') !== 'off'; music = localStorage.getItem('music') !== 'off' } catch { /* private window: start with memes & music on */ }
+let lastMeme = '', memeT = 0, stunt = '', stuntT = 0, tauntT = 0, near = false, cutName = ''; const told = {}
 function meme(names, { chance = 1, delay = 0, vol = 0.8, first = false } = {}) {
-  if (BOT || !memes || Math.random() > chance) return false
+  if (BOT || opt.memes === 'off' || Math.random() > chance) return false
   const pool = names.filter((n) => n !== lastMeme), n = pool.length ? pool[Math.random() * pool.length | 0] : names[0]
   if (!sfx.talk('meme/' + n, vol, delay, first)) return false
   lastMeme = n; if (LINE[n]) { $('#meme').textContent = LINE[n]; $('#meme').classList.add('on'); memeT = 1.9 + delay } return true
@@ -119,7 +119,7 @@ function taunt() {
 
 function input() {
   const k = ride.keys
-  k.steer = clamp(on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + pad.steer, -1, 1)
+  k.steer = clamp(on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft') + (opt.steer === 'tilt' ? pad.tilt : pad.steer), -1, 1)
   k.pedal = PHONE ? 1 - on('KeyS', 'ArrowDown') : on('KeyW', 'ArrowUp')
   k.brake = on('KeyS', 'ArrowDown')
   k.jump = on('Space')
@@ -164,7 +164,7 @@ function setMode(m) {
 let opened = false
 function play() {
   sfx.init()
-  sfx.setMusic(music && !BOT)
+  sfx.setMusic(opt.music === 'on' && !BOT)
   if (mode === 'end' || mode === 'menu') {
     sfx.restartMusic()
     doll.stop(); crash = null; total.crashes = total.hospital = total.bill = total.fines = 0; for (const k in told) delete told[k]; tauntT = 0; hunt.reset(); ride.start(); roadTraffic.reset(); look.tx = look.ty = 0; snap = true
@@ -215,17 +215,25 @@ function standUp() { doll.stop(); ride.recover(); roadTraffic.clear(ride); crash
 $('#up').addEventListener('click', () => { wide(); if (crash?.shown > 0.5) getUp() })
 
 function pause() { say('Paused. Tatay D is waiting on the highway.', 'Ride on'); setMode('pause') }
-$('#go').addEventListener('click', () => { wide(); play() })
+$('#go').addEventListener('click', async () => {
+  wide(); if (opt.steer !== 'tilt' || !PHONE) { play(); return }
+  sfx.init(); $('#go').disabled = true; const failed = await tiltFails(); $('#go').disabled = false          // sound and sensor both need this tap
+  play(); if (failed) showBanner(failed, '#ffd166')
+})
 const press = (code) => dispatchEvent(new KeyboardEvent('keydown', { code }))
 const screenButton = () => fullScreen((t) => { if (mode === 'play') showBanner(t, '#ffd166'); else $('#text').textContent = t })
 $('#full').addEventListener('click', screenButton); onFull((on) => { document.body.classList.toggle('full', on); $('#full').textContent = on ? 'Exit full screen' : 'Full screen' })
 touchControls(down, { full: screenButton, taunt, bank: () => press('KeyB'), pause: () => { if (mode === 'play' && !ride.down) pause() } })
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play' && !BOT) pause() })
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); say('The graphics of this device gave up. Load the page again.', 'Load again'); setMode('pause'); $('#go').onclick = () => location.reload() })
-// music and memes also as buttons in the menu, for phones without keys
-function switches() { $('#music').setAttribute('aria-pressed', String(music)); $('#memes').setAttribute('aria-pressed', String(memes)) }
-$('#music').addEventListener('click', () => { music = !music; sfx.setMusic(music); try { localStorage.setItem('music', music ? 'on' : 'off') } catch { /* not kept */ } switches() })
-$('#memes').addEventListener('click', () => { memes = !memes; try { localStorage.setItem('memes', memes ? 'on' : 'off') } catch { /* not kept */ } switches() }); switches()
+const set = settings(async (name) => {
+  if (name === 'music') sfx.setMusic(opt.music === 'on')
+  if (name === 'graphics') quality()
+  if (name === 'steer' && opt.steer === 'tilt') { const failed = await tiltFails(); note(failed || 'Hold the phone like a handlebar and turn it left or right.') }
+})
+const flip = (name) => set(name, opt[name] === 'on' ? 'off' : 'on')
+// tilt chosen but not possible: the thumb steers this time, the choice stays saved
+async function tiltFails() { if (opt.steer !== 'tilt' || await tiltOn()) return ''; opt.steer = 'thumb'; show(); return 'No tilt sensor or no permission. Steering by thumb.' }
 
 const eye = new THREE.Vector3(), aim = new THREE.Vector3(), ahead = new THREE.Vector3()
 let dir = 0, high = 0
@@ -268,7 +276,7 @@ function playScene(name, after) {
 
 function handleTrafficEvent(ev, data) {
   if (ev === 'bump') {
-    shake = 1; navigator.vibrate?.(PHONE ? 60 : 0); sfx.thud(9); sfx.crash(); hunt.burst(data.x, K.axisY() + 0.7, data.z, ride.r.vx, ride.r.vz, 34); meme(['aray', 'hoy', 'oops', 'tawa'], { chance: 0.35 })
+    shake = 1; if (PHONE) buzz(60); sfx.thud(9); sfx.crash(); hunt.burst(data.x, K.axisY() + 0.7, data.z, ride.r.vx, ride.r.vz, 34); meme(['aray', 'hoy', 'oops', 'tawa'], { chance: 0.35 })
     showBanner(ride.asar > 0.7 ? 'BANGGA! METER ALMOST FULL' : 'BANGGA!', '#ff6b5a'); return
   }
   if (ev === 'honk') sfx.honk()
@@ -287,7 +295,7 @@ function handleTrafficEvent(ev, data) {
     if (data === 'ticket') { total.fines += 500; sfx.talk('cop_ticket', 1.0, 0, true) }
     if (data === 'escape') meme(['gigil', 'tawa'], { chance: 0.6 })
   }
-  else if (ev === 'crash') { navigator.vibrate?.(PHONE ? [90, 40, 140] : 0); sfx.crash(); meme(['aray'], { delay: 0.75, first: true, vol: 0.9 }) }
+  else if (ev === 'crash') { if (PHONE) buzz([90, 40, 140]); sfx.crash(); meme(['aray'], { delay: 0.75, first: true, vol: 0.9 }) }
   else if (ev === 'boss') {
     ride.wanted = 5
     const go = () => { showBanner('TATAY D IS BEHIND YOU. BANK YOUR POINTS!', '#ff3b3b'); $('#boss').style.display = 'block' }
@@ -431,7 +439,7 @@ async function bench() {
 }
 const count = { t: 0, n: 0, late: 0, wait: 2 }
 function tune(dt) {
-  if (dt > 0.25) return; if (count.wait > 0) { count.wait -= dt; return }
+  if (opt.graphics !== 'auto' || dt > 0.25) return; if (count.wait > 0) { count.wait -= dt; return }
   count.t += dt; count.n++; if (dt > beat * 1.25 && dt > 0.0152) count.late++
   if (count.t < 1) return
   const late = count.late / count.n; count.t = count.n = count.late = 0
@@ -439,16 +447,20 @@ function tune(dt) {
   if (code > dt * 0.6 && coastal.near > 0.4) { coastal.near -= 0.2; sunSmall() }          // first less scenery, then a smaller picture: a full graphics chip can look like slow code
   else if (level < STEPS.length - 1) { picture.size(STEPS[++level]); if (level > 2) sunSmall() }
 }
-function sunSmall() {
-  coastal.plain()
-  scene.traverse((o) => { if (o.isDirectionalLight && o.shadow.mapSize.x > 1024) { o.shadow.mapSize.set(1024, 1024); o.shadow.map?.dispose(); o.shadow.map = null } })
+function sunSmall(on = true) {
+  const px = on ? 1024 : 2048; coastal.plain(on)
+  scene.traverse((o) => { if (o.isDirectionalLight && o.shadow.mapSize.x !== px) { o.shadow.mapSize.set(px, px); o.shadow.map?.dispose(); o.shadow.map = null } })
 }
 addEventListener('resize', () => picture.size())
-if (PHONE) coastal.near = 0.7
+// the choice in the settings. Auto starts high and steps down by itself (bench, tune), High and Low stay
+function quality() {
+  const low = opt.graphics === 'low'
+  coastal.near = low ? 0.4 : PHONE && opt.graphics === 'auto' ? 0.7 : 1; level = low ? 3 : 0; picture.size(STEPS[level]); sunSmall(low)
+}
 
-picture.size(+(Q.get('share') || 1)); follow(0); man.pose(ride.r); roadTraffic.update(0, ride, () => {}); coastal.update(0, camera, ride.r.s)
+quality(); if (Q.has('share')) picture.size(+Q.get('share')); follow(0); man.pose(ride.r); roadTraffic.update(0, ride, () => {}); coastal.update(0, camera, ride.r.s)
 await renderer.compileAsync(scene, camera)
-step(1 / 60); if (!STILL && !Q.has('share')) await bench()
+step(1 / 60); if (!STILL && !Q.has('share') && opt.graphics === 'auto') await bench()
 say($('#text').textContent, 'Ride'); $('#go').disabled = false; $('#go').focus()
 
 let last = 0
@@ -458,5 +470,5 @@ function frame(now) {
   if (mode === 'play') tune(dt)
 }
 requestAnimationFrame(frame)
-window.G = { step, play, ride, r: ride.r, K, camera, picture, scene, man, doll, cut, hunt, showDamage, getUp, renderer, roadTraffic, get mode() { return mode }, get level() { return level }, get code() { return code } }
+window.G = { step, play, ride, r: ride.r, K, camera, picture, scene, man, doll, cut, hunt, showDamage, getUp, renderer, roadTraffic, coastal, get mode() { return mode }, get level() { return level }, get code() { return code } }
 window.READY = true

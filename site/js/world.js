@@ -312,7 +312,7 @@ export function ground(scene) {
           if (!list.length) return
           for (const src of meshes) {
             const m = new THREE.InstancedMesh(src.geometry, src.material, list.length); m.castShadow = shadow; m.receiveShadow = true
-            list.forEach(([mat, c], k) => { m.setMatrixAt(k, mat); m.setColorAt(k, tint.set(c)) }); m.computeBoundingSphere(); scene.add(m); chunks.push({ m, s: (i + 0.5) * CH, reach })
+            list.forEach(([mat, c], k) => { m.setMatrixAt(k, mat); m.setColorAt(k, tint.set(c)) }); m.computeBoundingSphere(); scene.add(m); chunks.push({ m, s: (i + 0.5) * CH, reach, shadow })
           }
         })
       },
@@ -495,7 +495,7 @@ export function ground(scene) {
   let tTotal = 0
   return {
     near: 1,
-    plain() { for (const c of chunks) c.m.castShadow = false },      // slow device: rows of houses, rails and trees without shadows
+    plain(on) { for (const c of chunks) c.m.castShadow = c.shadow && !on },      // slow device: rows of houses, rails and trees without shadows
     update(dt, cam, sNow) {
       updateRoad(dt,sNow)
       far.position.set(cam.position.x, 0, cam.position.z)
