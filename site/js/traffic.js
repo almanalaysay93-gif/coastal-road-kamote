@@ -329,8 +329,8 @@ export function traffic(scene) {
         e.mesh.position.set(p.x, p.y, p.z)
         e.mesh.rotation.y = -p.h + ((e.dir ?? Math.sign(e.v)) < 0 ? Math.PI : 0) - (e.yaw ?? 0)
 
-        const near = ds < (PHONE ? 130 : 260) && ds > (PHONE ? -12 : -30), u = e.mesh.userData
-        if (u.f) e.mesh.visible = near; else if (e.drives) e.mesh.visible = ds > -90 && ds < (PHONE ? 420 : 700)                                  // people are skinned: far away they are not drawn at all
+        const near = ds < (PHONE ? 200 : 260) && ds > (PHONE ? -12 : -30), u = e.mesh.userData
+        if (u.f) e.mesh.visible = near; else if (e.drives) e.mesh.visible = ds > -90 && ds < (PHONE ? 560 : 700)                                  // people are skinned: far away they are not drawn at all
         if (near) {
           if (e.kind === 'runner') run(u.f, ride.time * 9 + e.phase)
           else if (e.kind === 'cyclist') u.pedal(-ride.time * 8 - e.phase)

@@ -53,7 +53,7 @@ const load = (name) => loader.loadAsync(`./assets/models/${name}.glb`).then((g) 
     if (o.material.name === 'Leaves') { o.material.side = THREE.DoubleSide; o.material.shadowSide = THREE.DoubleSide }
   })
   if (/char_(patrol|lto|runner|cyclist)/.test(name) || (PHONE && /bike_(patrol|road)/.test(name))) oneFlat(g.scene)
-  if (PHONE && /char_(patrol|lto|runner|cyclist)|houses|bike_road/.test(name)) g.scene.traverse((o) => { o.castShadow = false })
+  if (PHONE && /bike_road/.test(name)) g.scene.traverse((o) => { o.castShadow = false })
   return g.scene
 })
 const NAMES = ['char_rider', 'char_tatay', 'char_patrol', 'char_patrol_moto', 'char_lto', 'char_runner_a', 'char_runner_b', 'char_cyclist', 'bike_raider_drag', 'patrol_flatbed', 'bike_cruiser', 'bike_patrol', 'bike_road',

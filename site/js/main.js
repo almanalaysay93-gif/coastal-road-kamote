@@ -408,7 +408,7 @@ function step(dt, draw = true) {
   else if (draw) { picture.draw(); hunt.mirror(r, mode === 'play' && !ride.down && countDown <= 0) }
 }
 
-const STEPS = [1, 0.85, 0.72, 0.6, 0.5], cost = (share) => 0.35 + 0.65 * share * share
+const STEPS = PHONE ? [1, 0.85, 0.72, 0.6, 0.5, 0.4, 0.32] : [1, 0.85, 0.72, 0.6, 0.5], cost = (share) => 0.35 + 0.65 * share * share
 let level = 0, code = 0, beat = 1 / 60
 const listen = () => new Promise((ok) => {
   const t = []; let a = 0
@@ -427,7 +427,7 @@ async function bench() {
   const room = beat > 0.012 ? beat * 860 : 14
   if (all <= room) return
   if (own > all * 0.6) { coastal.near = Math.min(coastal.near, 0.6); sunSmall() }
-  else { level = STEPS.findIndex((s) => all * cost(s) <= room); if (level < 0) level = STEPS.length - 1; picture.size(STEPS[level]) }
+  else { level = STEPS.findIndex((s) => all * cost(s) <= room); if (level < 0) level = STEPS.length - 1; picture.size(STEPS[level]); if (level > 2) sunSmall() }
 }
 const count = { t: 0, n: 0, late: 0, wait: 2 }
 function tune(dt) {
@@ -436,14 +436,15 @@ function tune(dt) {
   if (count.t < 1) return
   const late = count.late / count.n; count.t = count.n = count.late = 0
   if (late < 0.25) return; count.wait = 0.5
-  if (code > (dt * 0.6)) { if (coastal.near > 0.4) { coastal.near -= 0.2; sunSmall() } }
-  else if (level < STEPS.length - 1) picture.size(STEPS[++level])
+  if (code > dt * 0.6 && coastal.near > 0.4) { coastal.near -= 0.2; sunSmall() }          // first less scenery, then a smaller picture: a full graphics chip can look like slow code
+  else if (level < STEPS.length - 1) { picture.size(STEPS[++level]); if (level > 2) sunSmall() }
 }
 function sunSmall() {
+  coastal.plain()
   scene.traverse((o) => { if (o.isDirectionalLight && o.shadow.mapSize.x > 1024) { o.shadow.mapSize.set(1024, 1024); o.shadow.map?.dispose(); o.shadow.map = null } })
 }
 addEventListener('resize', () => picture.size())
-if (PHONE) { coastal.near = 0.45; sunSmall() }
+if (PHONE) coastal.near = 0.7
 
 picture.size(+(Q.get('share') || 1)); follow(0); man.pose(ride.r); roadTraffic.update(0, ride, () => {}); coastal.update(0, camera, ride.r.s)
 await renderer.compileAsync(scene, camera)

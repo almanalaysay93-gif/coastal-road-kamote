@@ -3,10 +3,10 @@
 import * as THREE from 'three'
 export class Picture {
   constructor(renderer, scene, camera, light = false) {
-    this.light = light            // phone: fewer samples, not more than 1.25 points of the picture for one of the page
+    this.light = light            // phone: up to 2 points of the picture for one of the page (its screen has about 3); slow phones step down by themselves
     this.r = renderer; this.scene = scene; this.camera = camera; this.share = 1
     renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setPixelRatio(1)
-    this.buffer = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: this.light ? 2 : 4 })
+    this.buffer = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })
     this.mat = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, uniforms: { tC: { value: this.buffer.texture }, uPx: { value: new THREE.Vector2() }, uSharp: { value: .5 }, uTime: { value: 0 }, uLight: { value: 1.22 } },
       vertexShader: 'out vec2 vU;void main(){vU=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',
@@ -44,7 +44,7 @@ export class Picture {
   // share: 1 = every pixel of the screen, .5 = half in each direction. The text and buttons of the page always stay sharp
   size(share = this.share) {
     this.share = share
-    const dpr = Math.min(devicePixelRatio || 1, this.light ? 1.25 : 1.5), w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr), a = Math.max(2, Math.round(w * share)), b = Math.max(2, Math.round(h * share))
+    const dpr = Math.min(devicePixelRatio || 1, this.light ? 2 : 1.5), w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr), a = Math.max(2, Math.round(w * share)), b = Math.max(2, Math.round(h * share))
     this.r.setSize(w, h, false); this.buffer.setSize(a, b); this.mat.uniforms.uPx.value.set(1 / a, 1 / b); this.mat.uniforms.uSharp.value = .4 + .45 * Math.min(1, (1 - share) / .4)
     this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix()
   }

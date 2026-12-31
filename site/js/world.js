@@ -3,7 +3,6 @@ import { coastalDetails } from './coastal.js'
 import * as THREE from 'three'
 import * as K from './route.js'
 import { MODEL, Figure, part, sleeper } from './models.js'
-import { PHONE } from './touch.js'
 import { uNight, headlights, streetGlow, lit } from './night.js'
 
 export const SUN = new THREE.Vector3(0.70, 0.50, 0.52).normalize() // over the gulf, ahead and to the right on most of the ride
@@ -312,7 +311,7 @@ export function ground(scene) {
         lists.forEach((list, i) => {
           if (!list.length) return
           for (const src of meshes) {
-            const m = new THREE.InstancedMesh(src.geometry, src.material, list.length); m.castShadow = shadow && !PHONE; m.receiveShadow = true
+            const m = new THREE.InstancedMesh(src.geometry, src.material, list.length); m.castShadow = shadow; m.receiveShadow = true
             list.forEach(([mat, c], k) => { m.setMatrixAt(k, mat); m.setColorAt(k, tint.set(c)) }); m.computeBoundingSphere(); scene.add(m); chunks.push({ m, s: (i + 0.5) * CH, reach })
           }
         })
@@ -496,6 +495,7 @@ export function ground(scene) {
   let tTotal = 0
   return {
     near: 1,
+    plain() { for (const c of chunks) c.m.castShadow = false },      // slow device: rows of houses, rails and trees without shadows
     update(dt, cam, sNow) {
       updateRoad(dt,sNow)
       far.position.set(cam.position.x, 0, cam.position.z)
