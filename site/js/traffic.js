@@ -1,4 +1,5 @@
 // TRAFFIC, ENFORCERS & Tatay D: Blender cars and jeepneys, MakeHuman runners, cyclists, Coastal Patrol, LTO and the boss on his cruiser. Rules of the road and of the chase are here too.
+import { trafficFalls } from './traffic-falls.js'
 import * as THREE from 'three'
 import * as K from './route.js'
 import { MODEL, Figure, sleeper } from './models.js'
@@ -45,7 +46,7 @@ const coneG = new THREE.CylinderGeometry(0.035, 0.17, 0.68, 14).translate(0, 0.3
 function cone(x, z) { const g = new THREE.Group(); for (const [a, m] of [[coneG, orange], [baseG, orange], [bandG, white]]) { const o = new THREE.Mesh(a, m); o.castShadow = true; g.add(o) } g.position.set(x, 0, z); return g }
 
 function makeEnforcer(isLTO) {
-  const g = person(isLTO ? 'char_lto' : 'char_patrol', 1.02), f = g.userData.f, p = paddle(); f.root.rotation.y = Math.PI; g.add(cone(-1.1, 0), cone(1.1, 0), p); f.grip(0.9)
+  const g = person(isLTO ? 'char_lto' : 'char_patrol', 1.02), f = g.userData.f, p = paddle(); g.userData.paddle = p; f.root.rotation.y = Math.PI; g.add(cone(-1.1, 0), cone(1.1, 0), p); f.grip(0.9)
   f.turn('thigh_l', 0, 0, 0.05); f.turn('thigh_r', 0, 0, -0.05); f.turn('upperarm_l', 0.05, 0, 0.50); f.turn('lowerarm_l', -0.35, 0, 0.15)
   g.userData.wave = (ph) => {
     const y = 1.42 + Math.sin(ph) * 0.05, x = -0.36 + Math.sin(ph * 0.5) * 0.07
@@ -56,7 +57,7 @@ function makeEnforcer(isLTO) {
 }
 
 function makeCyclist() {
-  const g = person('char_cyclist', 1.03), f = g.userData.f, b = MODEL.bike_road.clone(true); g.add(b); f.grip(0.9); f.sit(0, 0.99, 0.20, 0.86, 0.85)
+  const g = person('char_cyclist', 1.03), f = g.userData.f, b = MODEL.bike_road.clone(true); g.add(b); g.userData.vehicle = b; f.grip(0.9); f.sit(0, 0.99, 0.20, 0.86, 0.85)
   g.updateMatrixWorld(true)
   for (const [n, k] of [['l', -1], ['r', 1]]) { f.reach(`upperarm_${n}`, `lowerarm_${n}`, `hand_${n}`, k * 0.205, 0.97, -0.40, k, -0.6, 0.3); f.point(`hand_${n}`, `middle_01_${n}`, 0, -0.35, -1) }
   g.userData.pedal = (ph) => {
@@ -74,7 +75,7 @@ function makeTatay() {
     f.reach(`upperarm_${n}`, `lowerarm_${n}`, `hand_${n}`, k * 0.40, 1.13, -0.17, k * 0.9, -0.5, 0.2); f.point(`hand_${n}`, `middle_01_${n}`, k * 0.15, -0.3, -1)
     f.reach(`thigh_${n}`, `calf_${n}`, `foot_${n}`, k * 0.25, 0.33, -0.24, k * 0.5, 0.6, -1); f.point(`foot_${n}`, `ball_${n}`, k * 0.15, -0.35, -1)
   }
-  g.userData.wheels = ['WheelR', 'WheelF'].map((n) => b.getObjectByName(n)); g.userData.f = f; headlights(g, 0, 0.90, 0.92, 1.15, 0.66, 20); return g
+  g.userData.wheels = ['WheelR', 'WheelF'].map((n) => b.getObjectByName(n)); g.userData.f = f; g.userData.vehicle = b; headlights(g, 0, 0.90, 0.92, 1.15, 0.66, 20); return g
 }
 
 const amber = new THREE.MeshBasicMaterial({ color: 0xffa010 }), lampG = new THREE.BoxGeometry(0.16, 0.10, 0.05)
@@ -105,14 +106,14 @@ function makeCop() {
       f.reach(`upperarm_${n}`, `lowerarm_${n}`, `hand_${n}`, k * (0.35 + (G ? 0.52 : 0.42) * e) + w, 1.155 + (G ? 0.12 : 0.27) * e, -0.20 - (G ? 0.16 : 0.10) * e, k * 0.4, -0.9, 0.3); f.point(`hand_${n}`, `middle_01_${n}`, k * (0.12 + 0.9 * e), -0.3 + 0.15 * e, -1 + 0.8 * e)
     }
   }
-  g.userData = { order, wheels: ['WheelR', 'WheelF'].map((n) => b.getObjectByName(n)), flash(t) { const k = Math.floor(t * 9) % 4; bulbs.forEach((m, i) => m.material.color.copy((i % 2 === 0) === (k < 2) && k % 2 === 0 ? (i % 2 ? BLUE : RED) : OFF)) } }
+  g.userData = { f, vehicle:b, order, wheels: ['WheelR', 'WheelF'].map((n) => b.getObjectByName(n)), flash(t) { const k = Math.floor(t * 9) % 4; bulbs.forEach((m, i) => m.material.color.copy((i % 2 === 0) === (k < 2) && k % 2 === 0 ? (i % 2 ? BLUE : RED) : OFF)) } }
   headlights(g, 0, 0.92, 0.78, 1.0, 0.86, 18); g.visible = false; return g
 }
 
 // a road block: two patrol bikes across the lane, an officer, cones and a striped barrier
 function makeBlock() {
   const g = new THREE.Group(), e = makeEnforcer(false), bikes = [-0.95, 0.95].map((x, i) => { const b = MODEL.bike_patrol.clone(true); b.position.set(x, 0, -0.7); b.rotation.y = i ? 1.15 : -1.15; g.add(b); return b })
-  e.position.set(0, 0, 0.7); g.add(e, cone(-2.0, 0.9), cone(2.0, 0.9), cone(-2.05, -0.4), cone(2.05, -0.4))
+  g.userData.officer = e; e.position.set(0, 0, 0.7); g.add(e, cone(-2.0, 0.9), cone(2.0, 0.9), cone(-2.05, -0.4), cone(2.05, -0.4))
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 32; const x = cv.getContext('2d'); x.fillStyle = '#f3c10c'; x.fillRect(0, 0, 256, 32); x.fillStyle = '#15171b'; for (let i = -1; i < 9; i++) { x.beginPath(); x.moveTo(i * 32, 32); x.lineTo(i * 32 + 16, 32); x.lineTo(i * 32 + 32, 0); x.lineTo(i * 32 + 16, 0); x.fill() }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; const bar = new THREE.Mesh(new THREE.BoxGeometry(3.7, 0.24, 0.06), new THREE.MeshStandardMaterial({ map: t, roughness: 0.5 })); bar.position.set(0, 0.86, 0.15); bar.castShadow = true; g.add(bar)
   const bulbs = [-1.6, -0.6, 0.6, 1.6].map((px) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial()); m.position.set(px, 1.05, 0.15); g.add(m); return m })
@@ -121,6 +122,7 @@ function makeBlock() {
 }
 
 export function traffic(scene) {
+  const falls = trafficFalls(scene)
   const entities = []
   let seed = 101
   const rnd = () => { seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 0x9e3779b9 | 0; return (seed >>> 0) / 4294967296 }
@@ -222,6 +224,7 @@ export function traffic(scene) {
   }
 
   const chase = (c, i, ride, dt, onEvent) => {
+    if (falls.active.has(c)) return
     const r = ride.r, say = (n) => onEvent('patrol', n)
     if (c.state === 'off') { if (ride.time < c.from || ride.wanted < c.stars || ride.down) return; c.state = 'chase'; c.gap = -85; c.t = r.t; c.v = r.v + 6; c.clock = 0; c.mesh.visible = true; say(i ? 'more' : 'start') }
     const W = Math.min(5, Math.round((ride.asar ?? 0) * 4 + (ride.wanted ?? 0) * 0.3 + (ride.hot ? 1 : 0)))      // how angry: mostly the taunt meter, a little the stars
@@ -257,7 +260,12 @@ export function traffic(scene) {
     const vt = K.clamp((tt - c.t) * 3.2, -1, 1) * (c.state === 'ram' ? 4.6 + 0.3 * W : 3.6); c.t += vt * dt; c.lean = (c.lean ?? 0) + (vt * 0.13 - (c.lean ?? 0)) * Math.min(1, 7 * dt)
     if (c.state !== 'drop' && ride.time > rest && calm && !obeys && Math.abs(c.gap) < 1.9 && Math.abs(c.t - r.t) < 0.78 && r.y < K.axisY(r.s) + 0.7) {
       const away = Math.sign(r.t - c.t) || 1
-      if (ride.hot) { c.state = 'drop'; c.clock = 0; ride.fall('patrol', { v: c.v, side: away }); onEvent('crash', 'patrol'); c.gap = -25; say('huli') }
+      if (ride.hot) {
+        const pos = K.at(r.s+c.gap,c.t)
+        c.mesh.position.set(pos.x,pos.y,pos.z)
+        c.mesh.rotation.y = -pos.h
+        falls.hit(c,r.s+c.gap,r.v,-away)
+        c.state = 'drop'; c.clock = 0; ride.fall('patrol', { v: c.v, side: away }); onEvent('crash', 'patrol'); c.gap = -25; say('huli'); return }
       else {                                                                             // a shove, and he stays at the side for the next one
         ride.shove = away * (5.2 + 0.5 * W); r.v *= 0.95 - 0.01 * W; c.state = 'flank'; c.clock = -0.4; c.t -= away * 0.35; c.side = -away; rest = ride.time + [1.9, 1.7, 1.5, 1.3, 1.1, 0.9][W]; bumps++
         onEvent('bump', { x: (r.x + c.mesh.position.x) / 2, z: (r.z + c.mesh.position.z) / 2 })
@@ -271,9 +279,10 @@ export function traffic(scene) {
   const nearCooldown = new Map()
 
   return {
-    boss, entities, cops, block,
+    boss, entities, cops, block, falls,
     get bumps() { return bumps },
     reset() {
+      falls.clear()
       boss.active = false; boss.mesh.visible = false; boss.distBehind = 140
       nearCooldown.clear()
       rest = halt = pardon = bumps = 0; block.on = false; block.next = 45; block.e.t = 99; block.e.mesh.visible = false
@@ -288,6 +297,7 @@ export function traffic(scene) {
     },
     // room to get going again after a crash
     clear(ride) {
+      falls.clear()
       if (block.on && delta(block.e.s, ride.r.s) < 90) { block.on = false; block.e.t = 99; block.e.mesh.visible = false }
       for (const e of entities) if (e.drives) { e.stun = 0; const d = delta(e.s, ride.r.s); if (d > -22 && d < 45 && e.t > -2.6) e.s = K.wrapS(ride.r.s + (d > 0 ? 1 : -1) * 700) }
       for (const c of cops) if (c.state !== 'off') { c.gap = Math.min(c.gap, -40); c.state = 'chase'; c.clock = 0 }
@@ -297,6 +307,7 @@ export function traffic(scene) {
       const bossStart = 170
 
       for (const e of entities) {
+        if (falls.active.has(e)) continue
         if (e.drives) drive(e, r, dt, onEvent)
         e.s = K.wrapS(e.s + e.v * dt)
         // Keep traffic dense around the rider: anything far behind or far ahead respawns 180-600 m ahead, out of sight
@@ -330,6 +341,7 @@ export function traffic(scene) {
           const edgeClear = dtLat - (e.hw + 0.36)
           if (edgeClear < 0 && r.v < 4 && !e.drives) continue                        // people walk around somebody who stands
           if (edgeClear < 0 && ride.time > ride.safe && r.y < K.axisY(r.s) + 0.7) {
+            if (!e.drives) falls.hit(e,e.s,r.v,Math.sign(e.t-r.t)||1)
             ride.fall(e.kind, { v: e.v, side: Math.sign(r.t - e.t) || 1 }); if (e.drives) e.stun = 6
             onEvent('crash', e.kind)
           } else if (edgeClear >= 0 && edgeClear <= 1.0 && r.v > 11.1) { // >= 40 km/h

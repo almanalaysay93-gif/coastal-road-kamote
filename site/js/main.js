@@ -318,9 +318,27 @@ function crashStep(dt) {
   const k = dt * (doll.t < 0.35 ? 0.30 : doll.t < 0.9 ? 0.6 : 1); crash.shown += dt
   doll.step(k, roadTraffic.entities, (v) => { if (performance.now() - (crash.thud || 0) > 120) { crash.thud = performance.now(); sfx.thud(v) } })
   roadTraffic.update(k, ride, handleTrafficEvent)
-  const r = ride.r, a = r.h + spin * Math.min(1.0, doll.t * 0.45), back = 4.0
-  eye.set(doll.mid.x - Math.sin(a) * back, K.axisY() + 1.9, doll.mid.z + Math.cos(a) * back); eyeAt.lerp(eye, ease(3 + 6 * Math.min(1, doll.t), dt)); shake *= Math.exp(-5 * dt)
-  camera.position.copy(eyeAt); camera.position.y += Math.sin(doll.t * 70) * 0.07 * shake; camera.fov += (52 - camera.fov) * ease(3, dt); aim.copy(doll.mid); aim.y = Math.max(aim.y * 0.6 + K.axisY() * 0.4, K.axisY() + 0.3); camera.lookAt(aim); camera.updateProjectionMatrix(); camera.updateMatrixWorld()
+  roadTraffic.falls.slide(doll,roadTraffic,k)
+  // Frame the whole collision, including anyone hit by the sliding bike.
+  const people = roadTraffic.falls.active
+  aim.copy(doll.mid)
+  for (const {doll:other} of people.values()) aim.add(other.mid)
+  aim.divideScalar(people.size+1)
+  let radius = aim.distanceTo(doll.mid)
+  for (const {doll:other} of people.values()) radius=Math.max(radius,aim.distanceTo(other.mid))
+  const a = ride.r.h + spin * Math.min(1.0, doll.t * 0.45)
+  const extra = people.size ? Math.min(8,1.25+radius/Math.min(1,camera.aspect)) : 0
+  const back = 4 + extra
+  eye.set(aim.x - Math.sin(a)*back, K.axisY()+1.9+extra*.48, aim.z + Math.cos(a)*back)
+  eyeAt.lerp(eye, ease(3 + 6 * Math.min(1, doll.t), dt))
+  shake *= Math.exp(-5*dt)
+  camera.position.copy(eyeAt)
+  camera.position.y += Math.sin(doll.t * 70) * .07 * shake
+  camera.fov += ((people.size ? 61 : 52) - camera.fov) * ease(3,dt)
+  aim.y = Math.max(aim.y*.6 + K.axisY()*.4,K.axisY()+.3)
+  camera.lookAt(aim)
+  camera.updateProjectionMatrix()
+  camera.updateMatrixWorld()
   if (mode === 'play' && (doll.t > 4.2 || (doll.t > 2.0 && doll.speed < 0.6))) { if (BOT) standUp(); else showDamage() }
 }
 

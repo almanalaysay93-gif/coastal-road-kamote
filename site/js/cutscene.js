@@ -84,7 +84,7 @@ export class Cutscene {
   start(name, r, done) {
     const S = this.S = SCENES[name]; this.on = true; this.t = 0; this.done = done; this.s0 = S.at ?? Math.min(r.s, K.LEN - 260); this.lampOf = [this.hero.g, 0, 0, 0, 0, 0]           // the road ends at the loop: keep the whole scene on it
     this.card.className = name; this.name.textContent = S.card[0]; this.under.textContent = S.card[1]; this.line.textContent = ''; document.body.classList.add('cut'); this.glow.visible = true
-    this.hidden = [...this.traffic.entities, ...this.traffic.cops, this.traffic.boss].map((e) => [e.mesh, e.mesh.visible]); for (const [m] of this.hidden) m.visible = false
+    this.hidden = [{mesh:this.traffic.falls.layer}, ...this.traffic.entities, ...this.traffic.cops, this.traffic.boss].map((e) => [e.mesh, e.mesh.visible]); for (const [m] of this.hidden) m.visible = false
     this.r = { x: 0, y: 0, z: 0, h: 0, pitch: 0, lean: 0, v: SPEED, wheel: 0, crouch: 0, wheelie: 0, superman: 0, stand: 0 }; this.lampLight = this.picture.mat.uniforms.uLight.value
     this.voices = S.clips.map((c) => this.sfx.clip(...c))
     if (S === SCENES.impound) {

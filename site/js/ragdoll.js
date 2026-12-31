@@ -42,7 +42,7 @@ export class Ragdoll {
     this.least = LEAST.map(([x, y, k]) => [x, y, k * (x === 'sh' + x[2] && y[0] === 'h' ? span(x, 'el' + x[2]) + span('el' + x[2], y) : span(x, y))])
     this.scene.attach(man.root); man.root.quaternion.identity(); man.root.position.set(0, 0, 0)
 
-    this.bk = { x: r.x, z: r.z, y: 0, vy: 1.6 + close * 0.04, vx: F[0] * go * 0.8 - R[0] * out * 0.6, vz: F[1] * go * 0.8 - R[1] * out * 0.6, yaw: -r.h, spin: (Math.random() < 0.5 ? -1 : 1) * (2 + close * 0.10), roll: -r.lean, side: Math.random() < 0.5 ? -1 : 1, pitch: bike.rotation.x }
+    this.bk = { x: r.x, z: r.z, y: 0, vy: 1.6 + close * 0.04, vx: F[0] * go * 0.8 - R[0] * out * 0.6, vz: F[1] * go * 0.8 - R[1] * out * 0.6, yaw: -r.h, spin: (Math.random() < 0.5 ? -1 : 1) * (2 + close * 0.10), roll: -r.lean, side: Math.random() < 0.5 ? -1 : 1, pitch: bike?.rotation.x ?? 0 }
   }
 
   stop() {
@@ -85,6 +85,7 @@ export class Ragdoll {
         const t = (q.p.x - o.x) * ch + (q.p.z - o.z) * sh, over = Math.abs(t) - edge                      // white railing on both sides
         if (over > 0) { const g = Math.sign(t), vt = (q.v.x * ch + q.v.z * sh) * g; q.p.x -= ch * g * over; q.p.z -= sh * g * over; if (vt > 0) { this.hits[k] = Math.max(this.hits[k], vt); q.v.x -= 1.3 * vt * g * ch; q.v.z -= 1.3 * vt * g * sh } }
       }
+      if (!this.hero.bike) continue
       // bike: hops, falls on its side, spins and scrapes
       B.vy -= 9.81 * h; B.y += B.vy * h; if (B.y < 0) { B.y = 0; B.vy = B.vy < -1.2 ? -B.vy * 0.28 : 0 }
       B.roll += (B.side * 1.36 - B.roll) * (1 - Math.exp(-5.5 * h)); B.pitch *= Math.exp(-5 * h); B.x += B.vx * h; B.z += B.vz * h; B.yaw += B.spin * h
@@ -92,7 +93,7 @@ export class Ragdoll {
       const p = d.set(B.x, K.axisY() + 0.3, B.z).clone(), v = b.set(B.vx, 0, B.vz).clone(); if (this.push(p, 0.45, v, near)) { B.x = p.x; B.z = p.z; B.vx = v.x; B.vz = v.z }
       const t = (B.x - o.x) * ch + (B.z - o.z) * sh, over = Math.abs(t) - edge + 0.4; if (over > 0) { const g = Math.sign(t), vt = (B.vx * ch + B.vz * sh) * g; B.x -= ch * g * over; B.z -= sh * g * over; if (vt > 0) { B.vx -= 1.4 * vt * g * ch; B.vz -= 1.4 * vt * g * sh } }
     }
-    const fast = Math.hypot(B.vx, B.vz)
+    const fast = this.hero.bike ? Math.hypot(B.vx, B.vz) : 0
     if (B.y < 0.02 && fast > 2.5) for (let i = 0; i < 2; i++) { const s = this.spark[this.next++ % this.spark.length]; s.t = 0.25 + Math.random() * 0.3; s.p.set(B.x + (Math.random() - 0.5) * 0.8, K.axisY() + 0.05, B.z + (Math.random() - 0.5) * 0.8); s.v.set(B.vx * 0.7 + (Math.random() - 0.5) * 3, 1 + Math.random() * 2.2, B.vz * 0.7 + (Math.random() - 0.5) * 3) }
     this.spark.forEach((s, i) => { s.t -= dt; if (s.t > 0) { s.v.y -= 9.81 * dt; s.p.addScaledVector(s.v, dt) } else s.p.y = -999; s.p.toArray(this.sparkAt, i * 3) }); this.dots.geometry.attributes.position.needsUpdate = true
     this.speed = Math.max(...names.map((k) => P[k].v.length())); this.mid.addVectors(P.hipL.p, P.neck.p).multiplyScalar(0.5); this.draw()
@@ -101,7 +102,11 @@ export class Ragdoll {
   // points -> bones
   draw() {
     const { man, g, bike } = this.hero, P = this.P, B = this.bk, bone = man.bone, at = (n) => bone[n].o.getWorldPosition(V())
-    g.position.set(B.x, K.axisY() + B.y + 0.13 * Math.abs(Math.sin(B.roll)), B.z); g.rotation.set(0, B.yaw, B.roll, 'YXZ'); bike.rotation.x = B.pitch
+    if (bike) {
+      g.position.set(B.x, K.axisY() + B.y + (this.hero.clearance ?? .13) * Math.abs(Math.sin(B.roll)), B.z)
+      g.rotation.set(0, B.yaw, B.roll, 'YXZ')
+      bike.rotation.x = B.pitch
+    }
     const lowMid = V().addVectors(P.hipL.p, P.hipR.p).multiplyScalar(0.5), hip = basis(P.hipL.p, P.hipR.p, lowMid, P.neck.p), chest = basis(P.shL.p, P.shR.p, lowMid, P.neck.p)
     man.root.updateMatrixWorld(true)
     const face = (n, Q) => { const x = bone[n]; x.o.parent.getWorldQuaternion(w); q.copy(Q).multiply(x.P).multiply(x.rest); x.o.quaternion.copy(w.invert()).multiply(q); x.o.updateWorldMatrix(false, true) }
