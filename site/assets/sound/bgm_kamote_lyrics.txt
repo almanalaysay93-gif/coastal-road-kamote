@@ -1,0 +1,89 @@
+# Coastal Road Kamote — Theme Song Lyrics
+Title: Kamote Driftstar (Coastal Road Anthem)
+Style: 140 BPM F minor Pinoy Hip-Hop / OPM Melodic Trap
+Generated: Local ComfyUI ACE-Step 1.5 Turbo AIO (seed 140101), mastered to -14 LUFS (`site/assets/sound/bgm_kamote.mp3`)
+
+[Intro]
+Yeah, yeah, Coastal Road!
+Davao City, larga na!
+(Skrrt, skrrt!)
+
+[Chorus]
+Ibahin mo 'ko 'pag sumingit (Singit!)
+Wala nang preno, dire-diretso fly
+Naka-tsinelas, walang helmet
+Dry-fit lang pero astig ang style
+One-fifty ko umuugong
+Todo piga, hindi lang porma, right?
+Kaysa huminto sa checkpoint
+Mas madalas pang lumipad pa-side!
+Ibahin mo 'ko 'pag sumingit (Hapit!)
+Kaliwa't kanan, swerve, glide!
+Superman pose sa upuan
+Coastal Road, I feel alive!
+
+[Verse 1]
+Lilingunin mo sa Coastal
+Bago Aplaya hanggang Bucana
+Naka-dapa parang agila
+Singit-singit sa gitna ng kalsada (Skrrt!)
+May taxi biglang lumiko
+Walang signal, hindi nag-abiso
+Pero reflex pang-kamote
+Isang pitik, lusot parang multo!
+Pa-left, pa-right, hapit, wheelie, slide (Slide!)
+Tayo sa motor, sabay kaway
+Tulip Drive, Times Beach, tanaw ang Mount Apo
+I-bank mo na bago sumemplang
+Sayang lahat ng puntos mo!
+
+[Chorus]
+Ibahin mo 'ko 'pag sumingit (Singit!)
+Wala nang preno, dire-diretso fly
+Naka-tsinelas, walang helmet
+Dry-fit lang pero astig ang style
+One-fifty ko umuugong
+Todo piga, hindi lang porma, right?
+Kaysa huminto sa checkpoint
+Mas madalas pang lumipad pa-side!
+Ibahin mo 'ko 'pag sumingit (Hapit!)
+Kaliwa't kanan, swerve, glide!
+Superman pose sa upuan
+Coastal Road, I feel alive!
+
+[Verse 2]
+Ayan na 'yung wang-wang sa likuran
+CTTMO naka-big bike (Woo-woo!)
+Sigaw sa megapon "Itabi mo!"
+Five hundred ticket? Pass muna, bye!
+Piga ulit ng silinyador
+Lumulusot sa jeepney at van
+Lahat ng hump tatalunin
+Kahit umalog buong katawan!
+Teka lang, may ilaw sa malayo
+Malalim na ugong ng V-twin (Oh no!)
+Si Tatay naka-big bike, naka-shades
+Humahabol sa hangin!
+Takbo kamote, takbo na
+Todo piga na sa tulay
+Bago ka maabutan
+I-bank mo na 'yung score, sabay kaway!
+
+[Chorus]
+Ibahin mo 'ko 'pag sumingit (Singit!)
+Wala nang preno, dire-diretso fly
+Naka-tsinelas, walang helmet
+Dry-fit lang pero astig ang style
+One-fifty ko umuugong
+Todo piga, hindi lang porma, right?
+Kaysa huminto sa checkpoint
+Mas madalas pang lumipad pa-side!
+Ibahin mo 'ko 'pag sumingit (Hapit!)
+Kaliwa't kanan, swerve, glide!
+Superman pose sa upuan
+Coastal Road, I feel alive!
+
+[Outro]
+Hapit! Larga!
+Coastal Road Kamote, yeah!
+(Vroom... skrrt!)

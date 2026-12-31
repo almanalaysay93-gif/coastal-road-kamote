@@ -1,0 +1,46 @@
+# Coastal Road Kamote — PRRD Final Boss Theme Lyrics
+Title: Ang Tatay ng Kalsada (PRRD Boss Battle — Driftstar Style)
+Style: 148 BPM F minor Dark Pinoy Melodic Trap / Boss Chase Anthem
+Generated: Local ComfyUI ACE-Step 1.5 Turbo AIO (seed 148808), trimmed cleanly at 1:36.85, mastered to -14 LUFS (`site/assets/sound/bgm_boss.mp3`)
+
+[Intro]
+(Skrrt! Vroom!)
+Teka... ano 'yung ilaw sa likuran?
+Naku po... Si Tatay!
+Takbo, kamote, takbo!
+
+[Chorus]
+Ayan na si Tatay, naka-big bike, walang kawala! (Wala!)
+Malalim na ugong, kumakabog na buong kalsada!
+Ibahin mo 'to 'pag humabol, naka-shades, steady lang ang ride
+Kahit todo piga ka sa one-fifty, abot ka pa rin sa side!
+Takbo, kamote, takbo! (Takbo!) Ang Tatay ng Kalsada!
+I-bank mo na 'yung puntos mo, wala nang matitira!
+
+[Verse 1]
+Madilim ang anino, sumisilaw 'yung ilaw sa likod
+Kahit mag-Superman ka pa, big bike niya ay nakasunod (Vroom!)
+Bago Aplaya, Talomo, hanggang tulay ng Bucana
+Wala nang preno, wala nang huli, puso mo'y kumakaba na!
+Pa-left, pa-right, singit sa taxi, hapit sa jeepney at van
+Pero si Tatay sa salamin, mas malapit pa sa daan!
+Walang helmet? Walang lusot! Malapit nang maabutan
+Todo piga na ng silinyador, Coastal Road ay nagliliyab!
+
+[Chorus]
+Ayan na si Tatay, naka-big bike, walang kawala! (Wala!)
+Malalim na ugong, kumakabog na buong kalsada!
+Ibahin mo 'to 'pag humabol, naka-shades, steady lang ang ride
+Kahit todo piga ka sa one-fifty, abot ka pa rin sa side!
+Takbo, kamote, takbo! (Takbo!) Ang Tatay ng Kalsada!
+I-bank mo na 'yung puntos mo, wala nang matitira!
+
+[Bridge]
+Isang minuto kwarenta, tapos na ang laro!
+Kahit gaano kabilis, walang takas dito!
+(Boss mode! Larga! Skrrt!)
+
+[Final Chorus & Boss Drop]
+Ayan na si Tatay, naka-big bike, walang kawala! (Wala!)
+Malalim na ugong, kumakabog na buong kalsada!
+(Brass & synth boss drop)

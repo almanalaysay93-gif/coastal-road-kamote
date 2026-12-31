@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coastal Road Kamote</title>
+<link rel="icon" href="data:,">
+<link rel="modulepreload" href="vendor/three.module.js"><link rel="modulepreload" href="vendor/three.core.js">
+<style>
+  html,body{margin:0;height:100%;background:#11161d;color:#f4efe6;font:600 17px/1.4 system-ui,sans-serif;overflow:hidden}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  body.play canvas{cursor:none}
+  #menu,#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 12px #000b}
+  #menu{display:grid;align-content:end;justify-items:start;gap:14px;padding:6vmin;background:linear-gradient(0deg,#000d,#000a 60%,#0003)}
+  body.play #menu{visibility:hidden} body:not(.play) #hud{visibility:hidden}
+  h1{font-size:clamp(34px,6vw,70px);line-height:1;margin:0;font-weight:800;letter-spacing:-.02em;color:#ffd166}
+  p{margin:0;max-width:38em;font-weight:500}
+  button{pointer-events:auto;font:700 19px system-ui;padding:14px 32px;border:0;border-radius:6px;background:#ffd166;color:#11161d;cursor:pointer}
+  button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  #hud b{position:absolute;right:4vmin;bottom:3vmin;font-size:40px;font-variant-numeric:tabular-nums}
+  #hud i{position:absolute;left:4vmin;bottom:4vmin;font-style:normal;font-variant-numeric:tabular-nums;font-size:22px}
+  #wanted{position:absolute;right:4vmin;top:4vmin;display:flex;gap:3px;filter:drop-shadow(0 2px 3px #0009)}
+  #wanted svg{width:clamp(21px,3.7vmin,38px);aspect-ratio:1;fill:#13233499;stroke:#fff9;stroke-width:1.4;stroke-linejoin:round}
+  #wanted .lit{fill:#ffd154;stroke:#291e0d}
+  #wanted[aria-valuenow="5"] .lit{fill:#ff6347;stroke:#421711}
+  @media(prefers-reduced-motion:no-preference){
+    #wanted .lit{animation:starIn .32s ease-out}
+    @keyframes starIn{from{transform:scale(1.45);fill:white}}
+  }
+  #stunt{position:absolute;right:4vmin;top:calc(4vmin + clamp(21px,3.7vmin,38px) + 6px);font-size:22px;color:#4ade80;letter-spacing:.04em}
+  #boss{display:none;position:absolute;left:50%;top:4vmin;transform:translateX(-50%);padding:8px 18px;border-radius:6px;background:#b91c1c;color:#fff;font-size:20px;font-weight:800;letter-spacing:.04em}
+  @media(max-width:1080px){#boss{top:calc(4vmin + 50px);font-size:15px;white-space:nowrap}#cops{font-size:14px;padding:6px}#stunt{font-size:14px;top:calc(4vmin + 30px)}#hud #banner{top:30%}}
+  #time{display:flex;border:2px solid #ffd166;border-radius:8px;overflow:hidden} #time button{background:#0000;color:#f4efe6;border-radius:0;padding:9px 26px;font-size:17px} #time button[aria-pressed="true"]{background:#ffd166;color:#11161d} #time button:focus-visible{outline-offset:-5px}
+  #cops{display:none;position:absolute;left:4vmin;top:4vmin;padding:7px 14px;border-radius:6px;background:#ffd21c;color:#15171b;font-size:18px;font-weight:800;text-shadow:none;font-variant-numeric:tabular-nums}
+  #how{display:grid;grid-template-columns:auto auto;gap:10px 48px;max-width:1080px}
+  #how h2{font-size:19px;margin:0 0 8px;color:#ffd166}
+  #keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;margin:0} #keys dt{white-space:nowrap} #keys dd{margin:0;font-weight:500}
+  kbd{display:inline-block;min-width:1.5em;padding:2px 8px;border-radius:5px;background:#f4efe6;color:#11161d;font:700 15px system-ui;text-align:center;text-shadow:none}
+  #rules{margin:0;padding:0;list-style:none;display:grid;gap:8px;max-width:30em;font-weight:500} #rules b{color:#ffd166}
+  @media (max-width:820px){#how{grid-template-columns:1fr}} @media (max-height:640px){#menu{gap:8px;padding:3vmin 5vmin}h1{font-size:34px}#how{font-size:14px}}
+  #mirror{position:absolute;left:50%;top:2.2vmin;width:min(38vw,64vh);aspect-ratio:3.6;transform:translateX(-50%);border:4px solid #15171b;border-radius:14px;box-shadow:0 0 0 2px #59616b,0 6px 18px #000a;visibility:hidden} #mirror.on{visibility:inherit} #mirror.on~#boss{top:calc(2.2vmin + min(38vw,64vh)/3.6 + 14px)} #mirror.on~#banner{top:27%}
+  #siren{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s} #siren::before,#siren::after{content:"";position:absolute;inset:0;animation:cop 1.1s ease-in-out infinite alternate} #siren::before{background:radial-gradient(60% 90% at 0 100%,#ff1a1acc,#f000 60%)} #siren::after{background:radial-gradient(60% 90% at 100% 100%,#1a4dffcc,#00f0 60%);animation-direction:alternate-reverse} @keyframes cop{from{opacity:.15}to{opacity:.85}} @media (prefers-reduced-motion:reduce){#siren::before,#siren::after{animation:none;opacity:.4}}
+  #cops::after{margin-left:10px;letter-spacing:3px;color:#c81e1e} #cops[data-hits="1"]::after{content:"\25CF\25CB\25CB"} #cops[data-hits="2"]::after{content:"\25CF\25CF\25CB"}
+  #banner{position:absolute;left:50%;top:16%;transform:translateX(-50%);font-size:clamp(18px,2.2vw,28px);white-space:nowrap;font-weight:800;opacity:0;transition:opacity .25s;text-align:center}
+  #chain{display:none;position:absolute;left:50%;bottom:5vmin;transform:translateX(-50%);text-align:center;min-width:180px}
+  #chainVal{font-size:22px;font-weight:800;color:#4ade80;margin-bottom:4px}
+  #chainTrack{height:5px;background:#ffffff30;border-radius:3px;overflow:hidden}
+  #chainBar{height:100%;background:#4ade80;transform-origin:0 0}
+  #meme{position:fixed;left:50%;top:36vh;transform:translateX(-50%) scale(.8) rotate(-2deg);opacity:0;pointer-events:none;font:900 clamp(24px,4.6vh,46px)/1.1 Impact,system-ui;color:#ffe03a;-webkit-text-stroke:2px #111;paint-order:stroke fill;text-shadow:0 4px 0 #111;text-align:center;max-width:90vw;transition:opacity .15s} #meme.on{opacity:1;transform:translateX(-50%) rotate(-2deg);transition:transform .18s cubic-bezier(.1,1.6,.4,1),opacity .06s}
+  body.fracture #meme{opacity:0}
+  #cutCard.intro b{color:#ff7a1a;text-shadow:0 5px 0 #1a1c20,0 12px 34px #000c} #cutCard.intro span{background:#1a1c20}
+  #cut{position:fixed;inset:0;pointer-events:none;visibility:hidden;overflow:hidden} body.cut #cut{visibility:visible} body.cut #hud{visibility:hidden}
+  #cut::before,#cut::after{content:"";position:absolute;left:0;right:0;height:11vh;background:#000;transition:transform .45s cubic-bezier(.2,.8,.2,1)} #cut::before{top:0;transform:translateY(-100%)} #cut::after{bottom:0;transform:translateY(100%)} body.cut #cut::before,body.cut #cut::after{transform:none}
+  #cutLine{position:absolute;left:50%;bottom:13.5vh;transform:translateX(-50%);font-size:clamp(20px,3.4vh,34px);font-weight:700;text-shadow:0 2px 10px #000,0 0 3px #000;white-space:nowrap}
+  #cutSkip{position:absolute;right:3vmin;bottom:3.6vh;z-index:1;font-size:15px;font-weight:500;color:#cfc9bd}
+  #cutCard{position:absolute;right:6vw;top:34vh;text-align:right;opacity:0;transform:translateX(60px) skewX(-6deg)} #cutCard b{display:block;font:900 clamp(70px,17vh,170px)/.86 Impact,system-ui;letter-spacing:.01em;color:#fff;text-shadow:0 5px 0 #b3151b,0 12px 34px #000c} #cutCard span{display:inline-block;margin-top:12px;padding:5px 14px;background:#b3151b;font-size:clamp(17px,3vh,28px);font-weight:800;text-shadow:none}
+  #cutCard.show{opacity:1;transform:skewX(-6deg);transition:transform .22s cubic-bezier(.1,1.3,.3,1),opacity .08s} #cutCard.gone{opacity:0;transform:translateX(-30px) skewX(-6deg);transition:all .2s}
+  #cutCard.cttmo b{color:#15171b;text-shadow:0 0 0 #000;background:#ffd21c;padding:.06em .14em .02em;font-size:clamp(56px,13vh,130px)} #cutCard.cttmo span{background:#15171b}
+  @media (prefers-reduced-motion:reduce){#cutCard,#cut::before,#cut::after{transition:none!important}}
+  #crash{position:fixed;inset:0;display:none;place-items:center;padding:3vmin;overflow:auto;background:linear-gradient(90deg,#0b0e13e6,#0b0e1399)}
+  body.crash #crash{display:grid} body.crash #menu{visibility:hidden}
+  #card{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 40px;max-width:960px;align-items:start}
+  #card header{grid-column:1/-1} #card h1{margin-bottom:8px;font-size:clamp(34px,5vw,56px);color:#ff6b5a} #card h2{font-size:17px;margin:0 0 8px;color:#ffd166}
+  #fig{height:342px;width:auto;max-width:37vw;background:#05121c;border:1px solid #6498aa66;border-radius:9px;overflow:hidden}
+  #fig image{filter:url(#filmTone)}
+  #fig [data-hurt]{color:transparent}
+  #fig [data-hurt="1"]{color:#ffd166}
+  #fig [data-hurt="2"]{color:#ff8836}
+  #fig [data-hurt="3"]{color:#ff3535}
+  #fig use{fill:currentColor;stroke:currentColor}
+  @media(prefers-reduced-motion:no-preference){
+    body.crash #beam{animation:sweep 1.55s linear both}
+    body.crash #fig use{animation:detect .26s var(--delay) backwards}
+    body.crash #fig use[data-hurt="3"]{animation:detect .26s var(--delay) backwards,alarm 1.2s 1.55s infinite alternate}
+  }
+  @keyframes sweep{from{transform:translateY(-8px)}to{transform:translateY(1080px)}}
+  @keyframes detect{from{opacity:0}to{opacity:1}}
+  @keyframes alarm{to{opacity:.56}}
+  #card ul{list-style:none;margin:0;padding:0;display:grid;gap:5px} #card li{display:flex;justify-content:space-between;gap:18px;border-bottom:1px solid #ffffff1f;padding-bottom:4px;font-weight:500} #card li b{font-variant-numeric:tabular-nums}
+  b[data-hurt="0"]{color:#9fb0bf} b[data-hurt="1"]{color:#ffd166} b[data-hurt="2"]{color:#ff9142} b[data-hurt="3"]{color:#ff6b5a}
+  #hp{height:9px;background:#ffffff26;border-radius:5px;overflow:hidden;margin:6px 0 0} #healthBar{height:100%;transform-origin:0 0;background:#ffd166} #healthBar[data-hurt="2"]{background:#ff9142} #healthBar[data-hurt="3"]{background:#ff4a3d}
+  #card footer{grid-column:1/-1;display:flex;align-items:center;gap:26px;margin-top:12px;flex-wrap:wrap} #card footer p{max-width:none} #lost{color:#ff8c7d} #helmet{color:#ffd166;margin-top:10px}
+  .sum{display:flex;justify-content:space-between;font-size:20px;margin-top:10px}
+  @media (max-width:760px){#card{grid-template-columns:auto 1fr}#fig{height:210px}#card .bike{grid-column:1/-1}} @media (max-height:560px){#fig{height:210px}#card{font-size:14px}}
+
+  #fractureLabel{display:none;position:fixed;left:6vw;bottom:9vh;border-left:5px solid #ff674b;padding-left:16px;font-size:clamp(22px,4vw,52px);font-weight:800;text-transform:uppercase}
+  #fractureLabel:before{display:block;content:'X-RAY   /   SLOW MOTION';font-size:13px;letter-spacing:.18em;color:#8cdff7}
+  body.play.fracture #fractureLabel{display:block}
+  body.play.fracture #hud{visibility:hidden}
+  #card .cost{gap:16px;font-size:17px}
+  #combined{color:#ffd166}
+  #crash{align-items:safe center}
+  @media(max-width:540px){#card{column-gap:10px;font-size:13px}#card li{gap:5px}#card .sum{font-size:15px}#fig{height:190px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><div id="siren"></div><i></i><b></b><div id="wanted" role="meter" aria-label="Wanted level" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"></div><div id="stunt"></div><div id="mirror"></div><div id="boss"></div><div id="cops"></div><div id="banner"></div><div id="chain"><div id="chainVal"></div><div id="chainTrack"><div id="chainBar"></div></div></div></div>
+<div id="menu">
+  <h1>Coastal Road Kamote</h1>
+  <p id="text">Weave through Davao traffic, bank your points, and stay ahead of CTTMO and PRRD.</p>
+  <div id="how">
+    <section><h2>Controls</h2><dl id="keys">
+      <dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>Throttle, brake</dd>
+      <dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>Steer left, right</dd>
+      <dt><kbd>Space</kbd></dt><dd>Hold for a wheelie, tap to hop</dd>
+      <dt><kbd>Shift</kbd> or <kbd>E</kbd></dt><dd>Superman: 16% more top speed</dd>
+      <dt><kbd>Q</kbd> or <kbd>F</kbd></dt><dd>Stand on the bike</dd>
+      <dt><kbd>B</kbd></dt><dd>Bank your points</dd>
+      <dt><kbd>V</kbd></dt><dd>Look back</dd>
+      <dt><kbd>T</kbd></dt><dd>Taunt: points, but they come for you</dd>
+      <dt><kbd>M</kbd></dt><dd>Meme sounds on or off</dd>
+      <dt><kbd>N</kbd></dt><dd>Music on or off</dd>
+      <dt><kbd>C</kbd> <kbd>R</kbd> <kbd>Esc</kbd></dt><dd>Rider view, reset, pause</dd>
+    </dl></section>
+    <section><h2>How to play</h2><ul id="rules">
+      <li><b>Keep right.</b> The two left lanes come straight at you.</li>
+      <li><b>Pass close.</b> Slip past cars at 40 km/h or more. Under half a metre is a HAPIT, worth 250.</li>
+      <li><b>Bank it.</b> A crash loses every point you have not banked.</li>
+      <li><b>Watch the signals.</b> Cars blink before they change lanes. Taxis barely do.</li>
+      <li><b>Lose CTTMO.</b> Stunts raise your stars, and stars bring up to six bikes and roadblocks. Three hits and you are caught. Lead them into a car, outrun them, or pull over on the red path for a ₱500 ticket.</li>
+      <li><b>PRRD comes at 2:50.</b> Nobody gets away. Bank before he reaches you.</li>
+    </ul></section>
+  </div>
+  <div id="time" role="group" aria-label="Time of day"><button type="button" value="day" aria-pressed="true">Day</button><button type="button" value="night" aria-pressed="false">Night</button></div>
+  <button id="go" disabled>Loading</button>
+</div>
+<div id="fractureLabel"></div>
+<div id="meme" aria-live="polite"></div>
+<div id="cut"><div id="cutCard"><b>PRRD</b><span>Ang Tatay ng Kalsada</span></div><div id="cutLine"></div><div id="cutSkip">Space to skip</div></div>
+<div id="crash" role="dialog" aria-labelledby="ouch"><div id="card">
+  <header><h1 id="ouch">Semplang!</h1><p id="why"></p></header>
+  <svg id="fig" viewBox="0 0 480 960" role="img" aria-label="Rider X-ray composite with simulated injuries. Rider left appears on the right.">
+    <title>Full Body 2D &amp; 3D by Paulinabar, adapted with Blender arms. CC BY-SA 4.0</title>
+    <defs>
+      <filter id="filmTone"><feColorMatrix values=".72 0 0 0 .015  0 .97 0 0 .055  0 0 1.12 0 .09  0 0 0 1 0"/></filter>
+      <linearGradient id="trail" x2="0" y2="1"><stop stop-color="#65faff" stop-opacity="0"/><stop offset="1" stop-color="#65faff" stop-opacity=".45"/></linearGradient>
+      <g id="impact"><circle r="52" stroke="none" opacity=".22"/><circle r="32" fill="none" stroke-width="5"/><circle r="14" stroke="white" stroke-width="3"/></g>
+    </defs>
+    <image href="assets/rider-film.png" x="20" width="440" height="960"/>
+    <path d="M22 74V24H72 M408 24H458V74 M22 886V936H72 M408 936H458V886" stroke="#87c8dc" fill="none" stroke-width="4"/>
+    <g fill="#ace2ed" font-size="34" font-weight="700"><text x="44" y="123">R</text><text x="415" y="123">L</text></g>
+    <g id="beam" transform="translate(0 -120)"><rect y="-115" width="480" height="115" fill="url(#trail)"/><path d="M0 0H480" stroke="#aeffff" stroke-width="5"/></g>
+    <use id="fig-head" href="#impact" x="245" y="83" data-hurt="0" style="--delay:130ms"/>
+    <use id="fig-chest" href="#impact" x="240" y="245" data-hurt="0" style="--delay:360ms"/>
+    <use id="fig-armL" href="#impact" x="379" y="362" data-hurt="0" style="--delay:527ms"/>
+    <use id="fig-armR" href="#impact" x="101" y="362" data-hurt="0" style="--delay:527ms"/>
+    <use id="fig-hips" href="#impact" x="240" y="453" data-hurt="0" style="--delay:657ms"/>
+    <use id="fig-legL" href="#impact" x="283" y="702" data-hurt="0" style="--delay:1011ms"/>
+    <use id="fig-legR" href="#impact" x="199" y="702" data-hurt="0" style="--delay:1011ms"/>
+  </svg>
+  <section><h2>Rider</h2><ul id="injuries"></ul><div class="sum"><span>Condition</span><b id="health"></b></div><div id="hp"><div id="healthBar"></div></div><p id="helmet">A helmet would have helped.</p></section>
+  <section class="bike"><h2>Bike</h2><ul id="parts"></ul><div class="sum"><span>Repair bill</span><b id="bill"></b></div><div class="sum cost"><span>Hospital bill</span><b id="hospital"></b></div><div class="sum cost"><span>Crash total</span><b id="combined"></b></div></section>
+  <footer><button id="up">Get back up</button><div><p id="lost"></p><p id="sofar"></p></div></footer>
+</div></div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/gltf":"./vendor/GLTFLoader.js"}}</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

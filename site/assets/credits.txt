@@ -1,0 +1,21 @@
+# Asset Credits — Coastal Road Kamote
+
+All external textures are CC0 (Public Domain) from Poly Haven (https://polyhaven.com/license):
+- `asphalt_02` (1K Diffuse, Normal GL, Roughness) — Poly Haven, CC0 — https://polyhaven.com/a/asphalt_02
+- `rock_boulder_dry` (1K Diffuse, Normal GL, Roughness) — Poly Haven, CC0 — https://polyhaven.com/a/rock_boulder_dry
+- Road alignment data: OpenStreetMap contributors (ODbL) — Davao City Coastal Road (Bago Aplaya to Bucana)
+- Three.js r182 (MIT) — `site/vendor/three-LICENSE.txt`
+
+People (assets/models/char_*.glb): MakeHuman base mesh, skins, hair, clothes, shoes - CC0, MakeHuman Community (makehuman_system_assets_cc0), generated with the MPFB 2.0.18 add-on for Blender, clothes repainted for this game.
+Vehicles, bikes, houses, props, tower.jpg, assets/cars: made for this game (blender/build_*.py, blender/paint_*.py).
+
+Sounds: boss_rev.mp3 from "Harley_01.wav" by allencote, CC0, https://freesound.org/people/allencote/sounds/81068
+boss_hit.mp3 from "Cinematic Impact Boom Metalic" by EminYILDIRIM, CC0, https://freesound.org/people/EminYILDIRIM/sounds/535413
+boss_vo.mp3: narrator, Gemini TTS voice Puck, made for this game.
+cttmo_siren.mp3 from "yelp.wav" by guitarguy1985, CC0, https://freesound.org/people/guitarguy1985/sounds/58015
+cttmo_vo.mp3: narrator, Gemini TTS voice Puck, made for this game.
+intro_vo.mp3, cop1-4.mp3, cop_ticket.mp3: Gemini TTS voices Puck and Charon, made for this game.
+bgm_kamote.mp3: original Tagalog/Taglish Pinoy trap theme ("Kamote Driftstar"), generated locally with ACE-Step 1.5 Turbo (Apache 2.0) for this game.
+bgm_boss.mp3: original Tagalog/Taglish Pinoy trap PRRD boss theme ("Ang Tatay ng Kalsada"), generated locally with ACE-Step 1.5 Turbo (Apache 2.0) for this game.
+sound/meme/*: third-party meme clips WITHOUT a known licence, see sound/meme/SOURCES.md.
+rider-film.png (X-ray on the crash screen): "Full Body 2D & 3D" by Paulinabar, adapted with Blender arms, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). The adapted picture is under the same licence.

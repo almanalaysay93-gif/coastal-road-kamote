@@ -1,0 +1,16 @@
+# working files
+out*.jpg
+__pycache__/
+*.blend1
+blender/pre-impound/
+blender/tulip-v1/
+blender/*-preview.png
+blender/impound-*.jpg
+blender/build_assets.py
+*.blend
+# private notes of the maker: local paths, session logs
+PROJECT_MEMORY.md
+HANDOFF_CLAUDE.md
+concept_*.jpg
+# third-party meme clips without a known licence: they stay on the maker's computer
+site/assets/sound/meme/*.mp3
