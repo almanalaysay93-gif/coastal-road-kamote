@@ -74,8 +74,20 @@ export function coastalDetails(scene,roadMat) {
       }
     }
   }
-  const circle=anchor(7431,-29)
-  approach(circle,-1,38)
+  // the coastal road goes on past the Roxas Rotunda, towards Sta. Ana: scenery, nobody rides there
+  for(let i=1;i<K.ONWARD.length;i++){
+    const [[ax,az],[bx,bz]]=[K.ONWARD[i-1],K.ONWARD[i]], len=Math.hypot(bx-ax,bz-az), g=new T.Group()
+    g.position.set((ax+bx)/2,K.axisY(),(az+bz)/2)
+    g.rotation.y=-Math.atan2(bx-ax,az-bz)
+    scene.add(g)
+    box(g,concrete,0,-4.3-i*.004,0,18.6,8.4,len+4)
+    box(g,road,0,-.2-i*.004,0,15.4,.4,len+4)
+    box(g,paint,0,.012,0,.16,.02,len)
+    for(const x of [-9,9]) if(i>1)box(g,concrete,x,.45,0,.3,.9,len+3)
+  }
+  for(const [middle,exit] of [[7431,true],[K.ROXAS,false]]){
+  const circle=anchor(middle,-29)
+  if(exit) approach(circle,-1,38)
   // Sample the route across the annulus so that both surfaces use the same curb mask.
   const ring = new T.RingGeometry(21,38.58,160,10).rotateX(-Math.PI/2)
   const pos=ring.attributes.position, st=[], colors=[]
@@ -91,7 +103,7 @@ export function coastalDetails(scene,roadMat) {
   ring.setAttribute('color',new T.Float32BufferAttribute(colors,3))
   put(circle,ring,roadMat,0,-.026,0)
   put(circle,new T.CylinderGeometry(38.55,40,3.5,96,1,true,Math.PI,Math.PI),concrete,0,-1.79,0)
-  for(const side of [-1,1]){
+  if(exit) for(const side of [-1,1]){
     const walk=box(circle,surface(0xc76052),-85,-1.52,side*7.92,95,.17,1.84)
     walk.rotation.z=.035
     box(circle,concrete,-85,-1.5,side*8.95,95,.22,.25).rotation.z=.035
@@ -126,6 +138,7 @@ export function coastalDetails(scene,roadMat) {
     head.rotation.y=-angle
     head.rotation.z=.5
     box(head,concrete,.33,0,0,.03,.44,.76)
+  }
   }
   let clock=0
   return (dt,sNow)=>{

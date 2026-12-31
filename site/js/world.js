@@ -135,6 +135,7 @@ export function ground(scene) {
   const phRockRough = loadPH('rock_rough.jpg', false)
 
   // Davao Coastal Road: Poly Haven CC0 scanned asphalt + red outer paths + Poly Haven scanned riprap seawall
+  const rox = K.at(K.ROXAS, -29)
   const roadMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78 })
   roadMat.onBeforeCompile = (s) => {
     s.uniforms.uN = uNight
@@ -160,21 +161,21 @@ export function ground(scene) {
         // Both meshes measure the sidewalk from the outside of the joined pavement.
         bool ringMesh = sCoord < 0.;
         sCoord = abs(sCoord);
-        bool tulip = abs(sCoord-7431.)<76.;
-        vec2 rot = vW.xz - vec2(6644.9555,122.0689);
+        bool roxas = abs(sCoord-${K.ROXAS}.)<76., tulip = roxas || abs(sCoord-7431.)<76.;      // both rotundas are drawn the same way
+        vec2 rot = vW.xz - (roxas ? vec2(${rox.x.toFixed(3)},${rox.z.toFixed(3)}) : vec2(6644.9555,122.0689));
         float radius = length(rot);
         float exitOffset = abs(dot(rot,vec2(-.99767,.06819)));
         float edgeDist = abs(tCoord);
         if (tulip && (ringMesh || tCoord < 0.)) {
           edgeDist = min(edgeDist,radius-30.);
-          if (rot.y<0.) edgeDist = min(edgeDist,exitOffset-1.15);
+          if (rot.y<0. && !roxas) edgeDist = min(edgeDist,exitOffset-1.15);
         }
         vec2 asphUV = tulip ? rot*.24 : vST*.24;
         vec3 phAsph = texture2D(uAsphDiff, asphUV).rgb;
         float phAsphR = texture2D(uAsphRough, asphUV).r;
         vec3 col = phAsph * 0.80;
         rRough = clamp(0.45 + 0.45 * phAsphR, 0.50, 0.92);
-        bool junctionMouth = abs(sCoord-5404.)<7. || (tCoord<0. && (abs(sCoord-1564.)<7.));
+        bool junctionMouth = abs(sCoord-5404.)<7. || (tCoord>0. && abs(sCoord-${K.ROXAS}.)<9.) || (tCoord<0. && (abs(sCoord-1564.)<7.));
         if (junctionMouth && abs(tCoord)>7.45) {
           col=phAsph*.8;
         } else if (tCoord > 8.6) {
@@ -248,12 +249,12 @@ export function ground(scene) {
       for (let j = 0; j < w; j++) {
         const t = colsRoad[j], p = K.at(s, t), k = (i * w + j) * 3, k2 = (i * w + j) * 2
         P[k] = p.x; P[k + 2] = p.z
-        P[k + 1] = t > K.HALF + 1.2 ? -0.6 : (t > K.HALF && Math.abs(s-5404)>8 ? K.axisY(s) + 0.25 : K.axisY(s))
+        P[k + 1] = t > K.HALF + 1.2 ? -0.6 : (t > K.HALF && !K.mouth(s) ? K.axisY(s) + 0.25 : K.axisY(s))
         C[k] = 1; C[k + 1] = 1; C[k + 2] = 1
         ST[k2] = s; ST[k2 + 1] = t
       }
     }
-    for (let i = 0; i < n - 1; i++) for (let j = 0; j < w - 1; j++) { if (j===colsRoad.length-2 && K.onBridge(s0+i*ds)) continue; const a = i * w + j, b = a + w; I.push(a, a + 1, b, b, a + 1, b + 1) }
+    for (let i = 0; i < n - 1; i++) for (let j = 0; j < w - 1; j++) { if (j===colsRoad.length-2 && (K.onBridge(s0+i*ds) || s0+i*ds>K.ROXAS-12)) continue; const a = i * w + j, b = a + w; I.push(a, a + 1, b, b, a + 1, b + 1) }
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.BufferAttribute(P, 3))
     g.setAttribute('color', new THREE.BufferAttribute(C, 3))
@@ -264,20 +265,20 @@ export function ground(scene) {
 
   // Inland coastal esplanade & grass strip (-t)
   const colsLand = [-60, -36, -18, -K.HALF - 5, -K.HALF - 1.5]
-  for (let s0 = 0; s0 < K.LEN; s0 += 80) {
+  for (const side of [1, -1]) for (let s0 = side > 0 ? 0 : K.ROXAS + 30; s0 < K.LEN; s0 += 80) {         // 1: the city side; -1: the right hand side behind the Roxas Rotunda
     const s1 = Math.min(K.LEN, s0 + 80), ds = 4
     const n = Math.round((s1 - s0) / ds) + 1, w = colsLand.length
     const P = new Float32Array(n * w * 3), C = new Float32Array(n * w * 3), I = []
     for (let i = 0; i < n; i++) {
       const s = Math.min(s0 + i * ds, K.LEN)
       for (let j = 0; j < w; j++) {
-        const t = colsLand[j], p = K.at(s, t), k = (i * w + j) * 3
-        P[k] = p.x; P[k + 2] = p.z; P[k + 1] = K.onBridge(s) || K.locate(p.x, p.z).t > t + 3 ? -4 : K.lay(p.x, p.z, t) // inside a bend the strip would run into the road: sink it
+        const t = colsLand[j], p = K.at(s, t * side), k = (i * w + j) * 3
+        P[k] = p.x; P[k + 2] = p.z; P[k + 1] = K.onBridge(s) || K.locate(p.x, p.z).t * side > t + 3 ? -4 : K.lay(p.x, p.z, t) // inside a bend the strip would run into the road: sink it
         const nv = K.noise(p.x / 18, p.z / 18)
         C.set([0.27 + 0.10 * nv, 0.25 + 0.09 * nv, 0.19 + 0.05 * nv], k) // dirt lots between the houses
       }
     }
-    for (let i = 0; i < n - 1; i++) for (let j = 0; j < w - 1; j++) { const a = i * w + j, b = a + w; I.push(a, a + 1, b, b, a + 1, b + 1) }
+    for (let i = 0; i < n - 1; i++) for (let j = 0; j < w - 1; j++) { const a = i * w + j, b = a + w; if (side > 0) I.push(a, a + 1, b, b, a + 1, b + 1); else I.push(a, b, a + 1, b, b + 1, a + 1) }
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.BufferAttribute(P, 3))
     g.setAttribute('color', new THREE.BufferAttribute(C, 3))
@@ -287,9 +288,9 @@ export function ground(scene) {
 
   // the plain behind it: a grid of the whole country, under water wherever it is not inland
   {
-    const cell = 60, nx = 200, nz = 120, x0 = -2600, z0 = -6400, P = [], C = [], I = [], land = []
+    const cell = 60, nx = 224, nz = 120, x0 = -2600, z0 = -6400, P = [], C = [], I = [], land = []
     for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
-      const x = x0 + i * cell, z = z0 + j * cell, t = K.locate(x, z).t, ok = t < -(K.HALF + 32) && !(x>8180 && x<8610) && (t < -130 || !K.onBridge(K.locate(x,z).s)), nv = K.noise(x / 90, z / 90); land.push(ok)
+      const x = x0 + i * cell, z = z0 + j * cell, l = K.locate(x, z), t = l.s > K.ROXAS + 30 && K.townRight(x, z) ? -Math.abs(l.t) : l.t, ok = t < -(K.HALF + 32) && !(x>8180 && x<8610) && (t < -130 || !K.onBridge(l.s)), nv = K.noise(x / 90, z / 90); land.push(ok)
       P.push(x, ok ? K.lay(x, z, t) - 0.2 : -4, z); C.push(...(t > -170 ? [0.27 + 0.08 * nv, 0.26 + 0.08 * nv, 0.18] : [0.11 + 0.08 * nv, 0.19 + 0.08 * nv, 0.07]))
     }
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + nx + 1; if (land[a] || land[a + 1] || land[b] || land[b + 1]) I.push(a, b, a + 1, a + 1, b, b + 1) }
@@ -322,7 +323,7 @@ export function ground(scene) {
 
   // tetrapods and boulders along the waterline
   const tetra = rows(kit('Tetrapod'), 900)
-  for (let s = 0; s < K.LEN; s += 1.9) for (const [t, y] of [[K.HALF + 6.4, 0.5], [K.HALF + 7.8, 0.0]]) { if (rr() < 0.12) continue; const p = K.at(s + rr() * 1.2, t + rr() * 0.9); tetra.put(s, p.x, y + rr() * 0.3, p.z, rr() * 6.28, 0.78 + rr() * 0.25, new THREE.Color().setScalar(0.72 + rr() * 0.3), rr() * 6.28) }
+  for (let s = 0; s < K.ROXAS - 14; s += 1.9) for (const [t, y] of [[K.HALF + 6.4, 0.5], [K.HALF + 7.8, 0.0]]) { if (rr() < 0.12) continue; const p = K.at(s + rr() * 1.2, t + rr() * 0.9); tetra.put(s, p.x, y + rr() * 0.3, p.z, rr() * 6.28, 0.78 + rr() * 0.25, new THREE.Color().setScalar(0.72 + rr() * 0.3), rr() * 6.28) }
   tetra.done()
 
   // the barangay below the road: rusty iron, hollow blocks, bare concrete, trees in the gaps
@@ -330,10 +331,10 @@ export function ground(scene) {
   const SIZE = [9, 11, 11, 9.5, 8, 12.5, 8, 7]
   const tree = [rows(kit('Trunk'), 420, false), rows(kit('Crown'), 1300)]
   // Ground existing local tree assets in the rotunda planting bed.
-  for(let i=0;i<9;i++){
+  for(const [mid,cx,cz] of [[7431,6644.9555,122.0689],[K.ROXAS,rox.x,rox.z]]) for(let i=0;i<9;i++){
     const a=i*2.39996, d=7+8*(i%3)/2
-    const x=6644.9555+d*Math.cos(a), z=122.0689+d*Math.sin(a)
-    for(const row of tree) row.put(7431,x,K.axisY()+.41,z,a,.52+.18*Math.sin(i*4))
+    const x=cx+d*Math.cos(a), z=cz+d*Math.sin(a)
+    for(const row of tree) row.put(mid,x,K.axisY()+.41,z,a,.52+.18*Math.sin(i*4))
   }
   const inland = (x, z, room) => K.locate(x, z).t < -(K.HALF + room)      // in a bend the far end of a row can come out on another stretch of the road
   const plant = (s, t, sc) => { const p = K.at(s, t); if (K.onBridge(s) || K.junction(s,10) || !inland(p.x, p.z, 9)) return
@@ -350,6 +351,12 @@ export function ground(scene) {
       if (rr() < 0.22) plant(s - 1, t + 5, 0.5 + rr() * 0.35)
     }
   })
+  // houses on the right hand side of M. Roxas Extension
+  for (const off of [16, 28, 41, 54]) for (let s = K.ROXAS + 62 + off; s < K.LEN - 8;) {
+    const k = PICK[(rr() * PICK.length) | 0], t = K.HALF + off + (rr() - 0.5) * 3, p = K.at(s + SIZE[k] / 2, t)
+    if (K.townRight(p.x, p.z) && Math.abs(K.locate(p.x, p.z).t - t) < 2.5) house[k].put(s, p.x, K.lay(p.x, p.z, -t), p.z, -p.h + Math.PI + (rr() - 0.5) * 0.2, 0.92 + rr() * 0.2, new THREE.Color().setHSL(0.09 + rr() * 0.06, 0.18 * rr(), 0.80 + rr() * 0.2))
+    s += SIZE[k] + 0.8 + rr() * 5
+  }
   for (let s = 0; s < K.LEN; s += 3.2) plant(s, -(K.HALF + 145 + rr() * 260), 1.0 + rr() * 0.9)
   house.forEach((h) => h.done()); tree.forEach((t) => t.done())
 
@@ -361,7 +368,7 @@ export function ground(scene) {
   for (let i = 0; i < railPerSide; i++) {
     const sR = i * railStep
     for (const side of [-K.HALF - 0.25, K.HALF + 0.25]) {
-      if ((side<0 && K.junction(sR)) || Math.abs(sR-5404)<10) continue
+      if ((side<0 && K.junction(sR)) || (side>0 && K.mouth(sR)) || Math.abs(sR-5404)<10) continue
       const p = K.at(sR, side), pm = K.at(sR + railStep * 0.5, side)
       posts.put(sR, p.x, p.y + 0.55, p.z, -p.h)
       for (const hOff of [0.30, 0.62, 0.95]) bars.put(sR, pm.x, pm.y + hOff, pm.z, -pm.h)
@@ -450,6 +457,21 @@ export function ground(scene) {
   makeSign('DUMALAG', 5350, -9.2)
   makeSign('TULIP DRIVE', 7370, -9.2)
   makeSign('BUCANA BRIDGE', 9000, -9.2)
+  makeSign('ROXAS AVE EXIT  1 km', K.GOAL - 1000, 9.2)
+  makeSign('ROXAS AVE EXIT  300 m', K.GOAL - 300, 9.2)
+  // the finish: a green gantry across M. Roxas Extension
+  {
+    const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 192; const x = cv.getContext('2d')
+    x.fillStyle = '#0f5c36'; x.fillRect(0, 0, 1024, 192); x.strokeStyle = '#fff'; x.lineWidth = 8; x.strokeRect(9, 9, 1006, 174); x.fillStyle = '#ffd21c'; x.fillRect(760, 34, 220, 124); x.fillStyle = '#0f3d26'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 84px system-ui, sans-serif'; x.fillText('EXIT', 870, 100, 200)
+    x.fillStyle = '#fff'; x.font = 'bold 104px system-ui, sans-serif'; x.fillText('↑ ROXAS AVE', 385, 100, 690)
+    const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8
+    const steel = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.6, roughness: 0.4 }), p = K.at(K.GOAL), g = new THREE.Group(), add = (w, h, d, m, px, py, pz) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(px, py, pz); o.castShadow = true; g.add(o) }
+    for (const side of [-1, 1]) add(0.4, 7.6, 0.4, steel, side * (K.HALF + 0.9), 3.8, 0)
+    add(18, 0.35, 0.35, steel, 0, 7.4, 0); add(18, 0.25, 0.25, steel, 0, 5.4, 0); add(11, 2.06, 0.1, [steel, steel, steel, steel, new THREE.MeshStandardMaterial({ map, roughness: 0.45, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.12 }), steel], 0, 6.4, 0.25)
+    const check = document.createElement('canvas'); check.width = 22; check.height = 4; const c = check.getContext('2d'); for (let i = 0; i < 88; i++) { c.fillStyle = (i % 22 + (i / 22 | 0)) % 2 ? '#f4f4f0' : '#16181c'; c.fillRect(i % 22, i / 22 | 0, 1, 1) }
+    const chk = new THREE.CanvasTexture(check); chk.colorSpace = THREE.SRGBColorSpace; chk.magFilter = THREE.NearestFilter; const line = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 2.1).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: chk, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2 })); line.position.y = 0.02; line.receiveShadow = true; g.add(line)
+    g.position.set(p.x, p.y, p.z); g.rotation.y = -p.h; scene.add(g)
+  }
   for (const h of K.humps) makeSign('HUMP  50 m', h-50, 9.2)
 
   // Blue bancas with outriggers on the gulf

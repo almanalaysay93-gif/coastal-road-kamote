@@ -1,4 +1,4 @@
-// THE ROUTE: 1:1 OpenStreetMap alignment of Davao City Coastal Road (Bago Aplaya -> Talomo -> Tulip Drive -> Times Beach -> Bucana).
+// THE ROUTE: 1:1 OpenStreetMap alignment of Davao City Coastal Road (Bago Aplaya -> Talomo -> Tulip Drive -> Times Beach -> Bucana -> Roxas Rotunda -> M. Roxas Extension).
 // Origin (0,0) = 7.04434°N, 125.53183°E (Bago Aplaya). +y up, -z north, +x east. +t = Davao Gulf side, -t = inland city side.
 export const clamp = (x, a, b) => Math.min(b, Math.max(a, x))
 export const smooth = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x) }
@@ -19,7 +19,11 @@ const OSM_PTS = [
   [6600,133], [6617,135], [6633,148], [6647,151], [6662,146], [6676,127], [6691,117],
   [6765,104], [6990,66], [7330,4], [7660,-56], [7870,-92],
   [7985,-136], [8185,-249], [8400,-374], [8615,-500], [8710,-594],
-  [8750,-740], [8770,-996], [8820,-1260], [8840,-1610],
+  [8750,-740], [8770,-1018], [8777,-1140], [8811,-1256], [8871,-1356], [8975,-1497],
+  [9083,-1644], [9210,-1813], [9341,-1994], [9402,-2076],
+  // Roxas Rotunda on the left hand, then the exit: M. Roxas Extension up to M. Roxas Avenue
+  [9450,-2130], [9488,-2180], [9509,-2234], [9506,-2290], [9482,-2338], [9430,-2400], [9368,-2465],
+  [9295,-2545], [9217,-2640], [9140,-2732],
 ]
 
 function catmull(p0, p1, p2, p3, t) {
@@ -54,8 +58,6 @@ export const HALF = 7.7 // 15.4m carriageway + green bike lane + red-tiled jogge
 export const STEP = 0.5
 export const LEN = Math.floor(cum[cum.length - 1] / STEP) * STEP
 export const START = 16
-export const FINISH = 2400
-export const GAPS = []
 
 const N = Math.round(LEN / STEP) + 1
 const ROAD_Y = 6.5 // DPWH 6.50m coastal embankment height above Davao Gulf (y = 0)
@@ -134,6 +136,7 @@ export const lay = (x, z, t) => {
 
 export function ground(x, z) {
   const l = locate(x, z)
+  if (l.s > ROXAS + 30) return Math.abs(l.t) <= HALF + 1.2 ? ROAD_Y : lay(x, z, -Math.abs(l.t))      // behind the rotunda there is town on both sides
   if (Math.abs(l.t) <= HALF + 1.2) return ROAD_Y
   if (l.t > HALF + 1.2) {
     const seaOut = l.t - (HALF + 1.2)
@@ -142,11 +145,22 @@ export function ground(x, z) {
   return lay(x, z, l.t)
 }
 
-export const crossings = [1564,5404,7431]
+export const ROXAS = Math.round(locate(9502, -2210).s)   // middle of the Roxas Rotunda
+export const GOAL = ROXAS + 130                          // the ride is won here, on M. Roxas Extension
+export const crossings = [1564,5404,7431,ROXAS]
 export const humps = [510,1490,5325,7350,8940]
 export const spans = [[3850,4510],[9049,9529]]
 export const onBridge = s => spans.some(([a,b]) => s >= a && s <= b)
-export const junction = (s,pad=0) => crossings.some(c => Math.abs(s-c)<(c===7431?59:12)+pad)
+export const junction = (s,pad=0) => crossings.some(c => Math.abs(s-c)<(c>=7431?59:12)+pad)
+// openings in the right hand edge: Dumalag, and the coastal road that goes on behind the Roxas Rotunda
+export const mouth = s => Math.abs(s-5404)<10 || Math.abs(s-ROXAS)<13
+export const ONWARD = [[9508,-2207],[9590,-2230],[9719,-2276],[9783,-2311],[9844,-2382],[9934,-2520],[10040,-2653]]
+// town on the right hand side too: between M. Roxas Extension and the coastal road
+export const townRight = (x, z) => {
+  let i = 0; while (i < ONWARD.length - 2 && ONWARD[i + 1][0] < x) i++
+  const [a, b] = [ONWARD[i], ONWARD[i + 1]]
+  return x <= a[0] || z < a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]) - 14
+}
 export function humpHeight(s) {
   for (const h of humps) if (Math.abs(s-h)<1.5) return .15*Math.cos((s-h)*Math.PI/3)**2
   return 0

@@ -12,6 +12,7 @@ import { traffic } from './traffic.js'
 import { Ragdoll } from './ragdoll.js'
 import { Cutscene } from './cutscene.js'
 import { Pursuit } from './pursuit.js'
+import { minimap } from './minimap.js'
 import { PHONE, pad, touchControls, wide, lens, fullScreen, onFull } from './touch.js'
 import { Sound } from './sound.js'
 
@@ -39,7 +40,7 @@ function setNight(on) {
 $('#time').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; setNight(b.value === 'night'); try { localStorage.setItem('time', b.value) } catch { /* not kept */ } })
 setNight(night)
 
-let mode = 'menu', shake = 0, snap = true, bannerT = 0, helmetCam = false, countDown = 0
+let mode = 'menu', shake = 0, snap = true, bannerT = 0, helmetCam = false, countDown = 0, wonT = 0
 let crash = null, spin = 1
 const total = { crashes: 0, hospital: 0, bill: 0, fines: 0 }, eyeAt = new THREE.Vector3(), CAUSE = { taxi: 'a taxi', jeepney: 'a jeepney', van: 'a delivery van', car: 'a car', runner: 'a jogger', cyclist: 'a cyclist', lto: 'an LTO checkpoint', checkpoint: 'a Coastal Patrol checkpoint', patrol: 'a Coastal Patrol big bike' }
 const showBanner = (txt, col = '#ffb35c') => {
@@ -54,6 +55,10 @@ const ride = new Ride((name, data) => {
   }
   if (name === 'full') { sfx.bossAlert(); navigator.vibrate?.(PHONE ? [80, 40, 80] : 0); showBanner('TAUNT METER FULL! NOW THEY CAN CATCH YOU', '#ff3b3b') }
   if (name === 'cool') showBanner('LUMAMIG NA SILA. SAFE FROM ARREST', '#4ade80')
+  if (name === 'finish') {
+    wonT = 3; roadTraffic.boss.active = false; $('#boss').style.display = 'none'; sfx.nearmiss(); meme(['cheer', 'galing'], { first: true }); showBanner('NAKALABAS KA! ROXAS EXIT', '#4ade80')
+    say(`NAKALABAS KA! You took the Roxas exit in ${Math.floor(data / 60)}:${(data % 60).toFixed(1).padStart(4, '0')}. Banked Score: ${Math.round(ride.score)} (${ride.nearMisses} passes, ${ride.falls} crashes, ${peso(total.bill)} repairs, ${peso(total.hospital)} hospital, ${peso(total.fines)} tickets).`, 'Ride again')
+  }
   if (name === 'land') shake = Math.min(1, data / 30)
   if (name === 'fall') {
     shake = 0.9; crash = { ...data, over: false, shown: 0 }; total.crashes++; if (helmetCam) man.setHelmetCam(false)
@@ -66,6 +71,7 @@ const ride = new Ride((name, data) => {
   if (name === 'scrape') shake = 0.35
 })
 
+const map = minimap($('#map'), () => night)
 const down = new Set(), on = (...k) => (k.some((x) => down.has(x)) ? 1 : 0)
 addEventListener('keydown', (e) => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'ShiftLeft', 'ShiftRight'].includes(e.code) && mode === 'play') e.preventDefault()
@@ -396,6 +402,8 @@ function step(dt, draw = true) {
     $('#boss').textContent = `${arrow} TATAY D ${Math.round(roadTraffic.boss.distBehind)} m`
   }
   setWanted(ride.wanted)
+  if (mode === 'play') map(dt, r, [...pursuing.map((c) => [c.mesh]), ...(roadTraffic.block.on ? [[roadTraffic.block.e.mesh, '#ff9142']] : []), ...(roadTraffic.boss.active ? [[roadTraffic.boss.mesh, '#d50000']] : [])])
+  if (ride.won && mode === 'play' && (wonT -= dt) <= 0) setMode('end')
   if (draw && mode === 'play' && crash?.replay) drawBreak(renderer, crash.replay.part, crash.replay.time)
   else if (draw) { picture.draw(); hunt.mirror(r, mode === 'play' && !ride.down && countDown <= 0) }
 }

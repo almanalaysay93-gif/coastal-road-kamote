@@ -298,6 +298,7 @@ export function traffic(scene) {
     // room to get going again after a crash
     clear(ride) {
       falls.clear()
+      if (boss.active) boss.distBehind += 25                                       // he slows down for the wreck
       if (block.on && delta(block.e.s, ride.r.s) < 90) { block.on = false; block.e.t = 99; block.e.mesh.visible = false }
       for (const e of entities) if (e.drives) { e.stun = 0; const d = delta(e.s, ride.r.s); if (d > -22 && d < 45 && e.t > -2.6) e.s = K.wrapS(ride.r.s + (d > 0 ? 1 : -1) * 700) }
       for (const c of cops) if (c.state !== 'off') { c.gap = Math.min(c.gap, -40); c.state = 'chase'; c.clock = 0 }
@@ -379,9 +380,10 @@ export function traffic(scene) {
           boss.mesh.visible = true
           onEvent('boss')
         }
-        const elapsedBoss = ride.time - bossStart
-        const catchSpeed = Math.max(r.v + 3.6 + elapsedBoss * 0.06, 34 + elapsedBoss * 0.35)
-        boss.distBehind = Math.max(0, boss.distBehind - (catchSpeed - r.v) * dt)
+        // he rides 142 km/h: faster than the rider sitting up, slower than the Superman pose. A crash costs about 30 m
+        const turn = K.heading(K.clamp(boss.s + 20, 0, K.LEN)) - K.heading(K.clamp(boss.s - 20, 0, K.LEN)), bend = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) / 40
+        const catchSpeed = Math.min(39.5, Math.sqrt(9 / Math.max(bend, 1e-4)))        // and he brakes for bends like everybody
+        boss.distBehind = K.clamp(boss.distBehind - (catchSpeed - r.v) * dt, 0, 150)
         boss.s = K.wrapS(r.s - boss.distBehind)
         boss.t += (r.t - boss.t) * Math.min(1, 3.8 * dt)
         const bp = K.at(boss.s, boss.t)

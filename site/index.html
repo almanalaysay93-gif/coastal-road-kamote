@@ -94,7 +94,11 @@
   @media(max-width:540px){#card{column-gap:10px;font-size:13px}#card li{gap:5px}#card .sum{font-size:15px}#fig{height:190px}}
 
   #menu{grid-auto-rows:max-content} @media (max-height:860px) and (min-width:821px){#menu{gap:10px;padding:3vmin 5vmin}#menu h1{font-size:46px}#how{font-size:15px}#keys{gap:4px 14px}kbd{padding:1px 7px;font-size:13px}#rules{gap:5px;max-width:36em}#time button{padding:6px 22px}#go{padding:11px 30px}}
+  /* the map: radar and progress in one */
+  #map{position:absolute;left:4vmin;bottom:calc(4vmin + 50px);width:clamp(124px,10.5vw,190px);aspect-ratio:1;border-radius:50%;box-shadow:0 4px 16px #0008;text-shadow:none} #map canvas{position:static;display:block;width:100%;height:100%;border-radius:50%}
+  #map p{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);white-space:nowrap;padding:2px 9px;border-radius:9px;background:#188038;color:#fff;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums} #map small{position:absolute;left:50%;bottom:13px;transform:translateX(-50%);white-space:nowrap;font-size:7px;font-weight:500;color:#3c4043;background:#ffffffa6;padding:0 3px;border-radius:3px}
   /* phones */
+  body.touch #map{left:calc(var(--l) + 190px);top:var(--t);bottom:auto;width:84px} body.touch #map p{bottom:-8px;padding:1px 6px;font-size:10px} body.touch #map small{bottom:9px;font-size:6px} @media (orientation:landscape){body.touch #boss{left:calc(50% + 80px)}}
   #touch,#touchHow,#turn,#music,#memes{display:none} #opts{display:flex;gap:10px} body.touch :is(#music,#memes){display:block}
   #touch .screen{left:calc(var(--l) + 128px);top:calc(var(--t) + 62px)} #touch button.screen::before,#opts #full::before{content:"";mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12V5h7M20 5h7v7M27 20v7h-7M12 27H5v-7'/%3E%3C/svg%3E") center/contain no-repeat} #touch button.screen::before{width:20px;height:20px;margin:auto} #opts #full::before{display:inline-block;width:1.1em;height:1.1em;margin-right:.45em;vertical-align:-.18em;background:#ffd166} body.full #touch button.screen::before,body.full #opts #full::before{mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v7H5M20 5v7h7M27 20h-7v7M12 27v-7H5'/%3E%3C/svg%3E") center/contain no-repeat}
   #opts button{background:#0006;color:#f4efe6;border:2px solid #ffffff55;padding:9px 16px;font-size:16px} #opts button[aria-pressed="true"]{border-color:#ffd166;color:#ffd166}
@@ -122,22 +126,22 @@
   #mirror.on~#banner{top:calc(2.2vmin + min(38vw,64vh)/3.6 + 58px)} @media (max-width:1180px){#mirror{width:26vw} #mirror.on~#boss{top:calc(2.2vmin + 26vw/3.6 + 12px)} #hud #mirror.on~#banner{top:calc(2.2vmin + 26vw/3.6 + 54px)}}
   body.touch #hud #banner{top:calc(var(--t) + 106px)} body.touch #meme{top:calc(var(--t) + 134px)}
   /* with the bars of the browser a phone held sideways has only about 300 points of height */
-  @media (orientation:landscape) and (max-height:345px){ #touch button{zoom:.84} #touch :is(.back,.pause,.screen){zoom:.9} #stick{zoom:.86} body.touch #hud b{font-size:22px} body.touch #asar{bottom:calc(var(--b) + 40px)} body.touch #hud #banner{top:calc(var(--t) + 90px);font-size:15px} body.touch #meme{top:calc(var(--t) + 110px);font-size:21px} }
-  @media (orientation:portrait){ body.touch #asar{bottom:auto;left:var(--l);transform:none;top:calc(var(--t) + 146px);width:62vw} body.touch #turn{display:block;color:#ffd166;font-size:14px} body.touch #hud #banner{top:calc(var(--t) + 176px);width:92vw} body.touch #meme{top:calc(var(--t) + 232px)} body.touch #cops{top:calc(var(--t) + 112px)} body.touch #boss{top:calc(var(--t) + 112px);left:auto;right:var(--r);transform:none;font-size:13px;padding:5px 9px} body.touch #steer{height:44%} #touch .bank{right:calc(var(--r) + 4px);bottom:calc(var(--b) + 222px)} #touch .taunt{right:calc(var(--r) + 80px);bottom:calc(var(--b) + 172px)} body.touch #chain{bottom:calc(var(--b) + 285px)} }
+  @media (orientation:landscape) and (max-height:345px){ #touch button{zoom:.84} #touch :is(.back,.pause,.screen){zoom:.9} #stick{zoom:.86} body.touch #hud b{font-size:22px} body.touch #asar{bottom:calc(var(--b) + 40px)} body.touch #hud #banner{top:calc(var(--t) + 98px);font-size:15px} body.touch #meme{top:calc(var(--t) + 120px);font-size:21px} }
+  @media (orientation:portrait){ body.touch #map{left:auto;right:var(--r);top:calc(var(--t) + 252px);width:88px} body.touch #asar{bottom:auto;left:var(--l);transform:none;top:calc(var(--t) + 146px);width:62vw} body.touch #turn{display:block;color:#ffd166;font-size:14px} body.touch #hud #banner{top:calc(var(--t) + 176px);width:92vw} body.touch #meme{top:calc(var(--t) + 232px)} body.touch #cops{top:calc(var(--t) + 112px)} body.touch #boss{top:calc(var(--t) + 112px);left:auto;right:var(--r);transform:none;font-size:13px;padding:5px 9px} body.touch #steer{height:44%} #touch .bank{right:calc(var(--r) + 4px);bottom:calc(var(--b) + 222px)} #touch .taunt{right:calc(var(--r) + 80px);bottom:calc(var(--b) + 172px)} body.touch #chain{bottom:calc(var(--b) + 285px)} }
   @media (orientation:landscape) and (max-height:480px){ body.touch #how{grid-template-columns:1fr 1.3fr} body.touch #fig{height:230px} body.touch #card{grid-template-columns:auto 1fr 1fr;gap:4px 22px} body.touch #card .bike{grid-column:auto} body.touch #card li{padding-bottom:2px} }
 </style>
 <link rel="stylesheet" href="icons.css">
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><div id="siren"></div><i></i><b></b><div id="wanted" role="meter" aria-label="Wanted level" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"></div><div id="stunt"></div><div id="mirror"></div><div id="boss"></div><div id="cops"></div><div id="banner"></div><div id="asar" role="meter" aria-label="Taunt meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span>TAUNT</span><div id="asarTrack"><div id="asarBar"></div></div><strong id="asarX">x1</strong></div><div id="chain"><div id="chainVal"></div><div id="chainTrack"><div id="chainBar"></div></div></div></div>
+<div id="hud"><div id="siren"></div><i></i><b></b><div id="wanted" role="meter" aria-label="Wanted level" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"></div><div id="stunt"></div><div id="mirror"></div><div id="boss"></div><div id="cops"></div><div id="banner"></div><div id="map" role="progressbar" aria-label="Way to the Roxas exit" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><canvas></canvas><p></p><small>© OpenStreetMap</small></div><div id="asar" role="meter" aria-label="Taunt meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span>TAUNT</span><div id="asarTrack"><div id="asarBar"></div></div><strong id="asarX">x1</strong></div><div id="chain"><div id="chainVal"></div><div id="chainTrack"><div id="chainBar"></div></div></div></div>
 <div id="touch"><div id="steer"><div id="stick"><div id="knob"></div></div></div>
   <button type="button" class="brake" data-key="KeyS">Brake</button><button type="button" class="super" data-key="KeyE">Superman</button><button type="button" class="wheelie" data-key="Space">Wheelie</button><button type="button" class="stand" data-key="KeyQ">Stand</button>
   <button type="button" class="bank" data-act="bank">Bank</button><button type="button" class="taunt" data-act="taunt">Taunt</button><button type="button" class="small back" data-key="KeyV">Back</button><button type="button" class="small pause" data-act="pause" aria-label="Pause">II</button><button type="button" class="small screen" data-act="full" aria-label="Full screen"></button>
 </div>
 <div id="menu">
   <h1>Coastal Road Kamote</h1>
-  <p id="text">Weave through Davao traffic, bank your points, and stay ahead of Coastal Patrol and Tatay D.</p>
+  <p id="text">Weave through Davao traffic, bank your points, and take the Roxas exit before Coastal Patrol or Tatay D catches you.</p>
   <div id="how">
     <section><h2>Controls</h2><dl id="touchHow">
       <dt>Left thumb</dt><dd>Drag left or right to steer</dd><dt>Gas</dt><dd>Opens by itself</dd><dt>Brake</dt><dd>Hold to slow down or pull over</dd><dt>Wheelie</dt><dd>Hold for a wheelie, tap to hop</dd><dt>Superman</dt><dd>Hold for 16% more top speed</dd><dt>Bank</dt><dd>Keep the points you have</dd><dt>Taunt</dt><dd>Fills the taunt meter</dd><dt>Back</dt><dd>Hold to look behind you</dd>
@@ -155,13 +159,14 @@
       <dt><kbd>C</kbd> <kbd>R</kbd> <kbd>Esc</kbd></dt><dd>Rider view, reset, pause</dd>
     </dl></section>
     <section><h2>How to play</h2><ul id="rules">
+      <li><b>Reach the Roxas exit.</b> 11.7 km from Bago Aplaya. Follow the blue line on the map.</li>
       <li><b>Keep right.</b> The two left lanes come straight at you.</li>
       <li><b>Pass close.</b> Slip past cars at 40 km/h or more. Under half a metre is a HAPIT, worth 250.</li>
       <li><b>Bank it.</b> A crash loses every point you have not banked.</li>
       <li><b>Watch the signals.</b> Cars blink before they change lanes. Taxis barely do.</li>
       <li><b>Taunt meter.</b> Taunts, close passes and stunts fill it. Fuller means up to triple points and angrier patrols. When it is full, they can catch you.</li>
       <li><b>Lose Coastal Patrol.</b> They ride beside you and bump you. Stars bring up to six bikes and roadblocks. Outrun them in the Superman pose, or pull over on the red path for a ₱500 ticket.</li>
-      <li><b>Tatay D comes at 2:50.</b> Nobody gets away. Bank before he reaches you.</li>
+      <li><b>Tatay D comes at 2:50.</b> Only the Superman pose is faster than him. Every crash brings him closer.</li>
     </ul></section>
   </div>
   <p id="turn">Turn your phone sideways for a wider view.</p>

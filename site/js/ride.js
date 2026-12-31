@@ -1,4 +1,4 @@
-// THE RIDE: kamote motorcycle physics, wheelies, Superman pose, standing stunt, and continuous loop. No three.js here.
+// THE RIDE: kamote motorcycle physics, wheelies, Superman pose, standing stunt, from Bago Aplaya to the Roxas exit. No three.js here.
 import * as K from './route.js'
 const { clamp, smooth } = K, ease = (rate, dt) => 1 - Math.exp(-rate * dt), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 
@@ -48,7 +48,7 @@ export class Ride {
     this.mult = 1
     this.chainT = 0
     this.nearMisses = 0
-    this.done = false
+    this.done = this.won = false
     this.shove = 0
     this.down = false // lying on the road: time stands still until recover()
     this.caughtByTatay = false
@@ -258,9 +258,9 @@ export class Ride {
     }
 
     r.wheel += r.v * dt / 0.34
-    if (r.s >= K.LEN-5 && !r.air) this.reset(K.START,r.v,r.t)
-    if (!this.done && this.bossFinish && r.dist >= this.bossFinish) {
-      this.done = true
+    if (!this.done && r.s >= K.GOAL) {
+      this.done = this.won = true
+      this.bank()
       this.event('finish', this.time)
     }
   }
